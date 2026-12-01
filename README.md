@@ -45,6 +45,30 @@ Runner menulis satu record per ID sesuai urutan `--ids`. Jika satu ID gagal,
 runner mencatat `status: "error"` dan `reason` pada record tersebut, lalu
 melanjutkan ke ID berikutnya.
 
+## Decomposer
+
+Adapter `decompose(question, type)` memecah soal bridge atau comparison menjadi
+tepat dua subpertanyaan. Untuk bridge, `q2` memakai placeholder literal
+`{bridge}`. Untuk comparison, kedua subpertanyaan independen dan tidak memakai
+placeholder. Model, revisi, prompt, dan contoh output dijelaskan di
+[docs/DECOMPOSER.md](docs/DECOMPOSER.md).
+
+Jalankan unit test tanpa mengunduh model:
+
+```powershell
+python -m unittest discover -s tests -p "test_*.py" -v
+```
+
+Pengecekan dengan model nyata:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/check_decomposer.py --output docs/decomposer-examples.json
+```
+
+Pertama kali, siapkan environment dan dependensi seperti di
+[docs/DECOMPOSER.md](docs/DECOMPOSER.md). Model `Qwen/Qwen2.5-1.5B-Instruct`
+(sekitar 3 GB) diunduh otomatis saat pengecekan pertama.
+
 ## Scorer
 
 Scorer memakai normalisasi, exact match (EM), dan F1 yang sama dengan

@@ -1,0 +1,30 @@
+{
+  "metadata": {
+    "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+    "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "prompt_version": {
+      "bridge": "v1",
+      "comparison": "v1"
+    },
+    "max_new_tokens": 128,
+    "do_sample": false,
+    "device": "cpu",
+    "dtype": "auto"
+  },
+  "cases": [
+    {
+      "type": "bridge",
+      "question": "What party does the House of Commons representative for Congleton belong to?",
+      "q1": "Who represents Congleton in the House of Commons?",
+      "q2": "What political party does {bridge} belong to?",
+      "latency_ms": 36620.97
+    },
+    {
+      "type": "comparison",
+      "question": "What occupations are shared by Maher Sabry and Til Schweiger?",
+      "q1": "What occupations does Maher Sabry have?",
+      "q2": "What occupations does Til Schweiger have?",
+      "latency_ms": 64387.88
+    }
+  ]
+}

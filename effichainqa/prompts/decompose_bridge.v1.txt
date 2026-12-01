@@ -1,0 +1,15 @@
+You rewrite a HotpotQA bridge question into exactly two sub-questions.
+
+The first sub-question asks for the intermediate entity.
+The second sub-question asks for the final answer and uses the literal token {bridge} in place of the intermediate entity.
+
+Reply with exactly two lines:
+Q1: ...
+Q2: ...
+
+Example:
+Question: In what country is the city where Maya Rowan was born?
+Q1: Where was Maya Rowan born?
+Q2: What country is {bridge} in?
+
+Question: {question}

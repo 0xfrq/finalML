@@ -1,0 +1,68 @@
+import argparse
+import json
+from pathlib import Path
+
+from .contracts import QuestionInput, TraceRecord
+from .runner import load_dataset, load_ids, run_question
+
+
+def process_fixture(item: QuestionInput, trace: TraceRecord) -> None:
+    if item["id"] != "example-bridge-01":
+        raise ValueError("stub only supports example-bridge-01")
+
+    titles = [passage["title"] for passage in item["candidates"]]
+
+    if trace["mode"] == "recreate":
+        q1 = "Where was Maya Rowan born?"
+        q2 = "What country is {bridge} in?"
+        bridge_answer = "Northport"
+        trace["predicted_type"] = "bridge"
+        trace["subquestions"] = [q1, q2]
+        trace["subanswers"] = [bridge_answer]
+        trace["retrievals"].extend([
+            {"stage": "hop1", "query": q1, "titles": ["Maya Rowan"]},
+                {
+                    "stage": "hop2",
+                    "query": q2.replace("{bridge}", bridge_answer),
+                    "titles": ["Northport"],
+                },
+        ])
+    trace["retrievals"].append(
+        {"stage": "original", "query": item["question"], "titles": titles}
+    )
+    trace["answer"] = "Lydora"
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Run the EffiChainQA fixture.")
+    parser.add_argument("--dataset", required=True, type=Path, help="Input JSONL")
+    parser.add_argument("--ids", required=True, type=Path, help="JSON array of IDs")
+    parser.add_argument("--mode", required=True, choices=("baseline", "recreate"))
+    parser.add_argument("--output", required=True, type=Path, help="New trace JSONL")
+    parser.add_argument("--stub", action="store_true", help="Use the fictional fixture")
+    args = parser.parse_args()
+
+    if not args.stub:
+        parser.error("FINA-13 requires --stub for the fixture processor")
+
+    error_count = 0
+    try:
+        ids = load_ids(args.ids)
+        dataset = load_dataset(args.dataset)
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        with args.output.open("x", encoding="utf-8", newline="\n") as target:
+            for question_id in ids:
+                trace = run_question(
+                    question_id, args.mode, dataset.get(question_id), process_fixture
+                )
+                target.write(json.dumps(trace, ensure_ascii=False) + "\n")
+                if trace["status"] == "error":
+                    error_count += 1
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
+
+    print(f"Wrote {len(ids)} records to {args.output} ({error_count} errors)")
+
+
+if __name__ == "__main__":
+    main()

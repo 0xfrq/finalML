@@ -1,0 +1,28 @@
+{
+  "train_file": "data/hotpotqa/train_classifier.jsonl",
+  "train_sha256": "133bbc98a688255da31b07866b6e4d2854422729e99d7967cd21ecaf7eeb96a2",
+  "train_count": 90447,
+  "label_counts": {
+    "comparison": 17456,
+    "bridge": 72991
+  },
+  "seed": 42,
+  "tfidf": {
+    "ngram_range": [
+      1,
+      2
+    ],
+    "min_df": 2,
+    "sublinear_tf": true
+  },
+  "logistic_regression": {
+    "solver": "liblinear",
+    "C": 1.0,
+    "class_weight": "balanced",
+    "max_iter": 1000,
+    "random_state": 42
+  },
+  "python": "3.12.10",
+  "scikit_learn": "1.7.2",
+  "joblib": "1.5.2"
+}

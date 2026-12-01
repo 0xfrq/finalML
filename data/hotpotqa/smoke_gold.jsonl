@@ -1,0 +1,10 @@
+{"id": "5a72aec45542994cef4bc3d7", "type": "comparison", "answer": "Nelson Algren", "supporting_facts": {"title": ["Nelson Algren", "Nathanael West"], "sent_id": [0, 0]}}
+{"id": "5a7db0915542990b8f503a30", "type": "bridge", "answer": "Karl Marx", "supporting_facts": {"title": ["Jakob Lukas Schabelitz", "Karl Marx"], "sent_id": [2, 0]}}
+{"id": "5a79e1275542990198eaefe7", "type": "bridge", "answer": "The Art Deco style", "supporting_facts": {"title": ["Art Deco in the United States", "Art Deco in the United States", "Rockefeller Center"], "sent_id": [0, 1, 0]}}
+{"id": "5abf08985542997719eab625", "type": "comparison", "answer": "Magic Dirt", "supporting_facts": {"title": ["Circus Diablo", "Magic Dirt"], "sent_id": [0, 0]}}
+{"id": "5a8587dd5542997b5ce40000", "type": "bridge", "answer": "Total Nonstop Action Wrestling", "supporting_facts": {"title": ["The Basham Brothers", "The Basham Brothers", "Doug Basham"], "sent_id": [0, 1, 0]}}
+{"id": "5a711ef85542994082a3e5ac", "type": "comparison", "answer": "Howard University Hospital", "supporting_facts": {"title": ["Psychiatric Institute of Washington", "Howard University Hospital", "Howard University Hospital", "Howard University Hospital"], "sent_id": [0, 0, 1, 2]}}
+{"id": "5a83108d55429966c78a6b1e", "type": "comparison", "answer": "Baby Guinness", "supporting_facts": {"title": ["Blue Hawaii (drink)", "Baby Guinness", "Baby Guinness", "Baby Guinness"], "sent_id": [0, 0, 1, 2]}}
+{"id": "5a7a3cea5542994f819ef182", "type": "bridge", "answer": "Kaunas, Lithuania", "supporting_facts": {"title": ["Craig Virgin", "Lukas Verzbicas"], "sent_id": [3, 0]}}
+{"id": "5ae5f3bb5542996de7b71a7e", "type": "bridge", "answer": "Anthony Hopkins", "supporting_facts": {"title": ["The Human Stain (film)", "Anthony Hopkins"], "sent_id": [2, 0]}}
+{"id": "5ae4ebeb55429908b63264bb", "type": "comparison", "answer": "no", "supporting_facts": {"title": ["Jiujiang, Guangdong", "Ruzhou"], "sent_id": [0, 0]}}

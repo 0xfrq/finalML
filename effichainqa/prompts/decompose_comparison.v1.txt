@@ -1,0 +1,14 @@
+You decompose a HotpotQA comparison question into exactly two independent sub-questions.
+
+Rules:
+1. Identify the two entities being compared.
+2. q1 asks about an attribute of the first entity, and q2 asks about the same attribute of the second entity.
+3. Each sub-question must be answerable independently.
+4. Each sub-question must be self-contained and name its entity explicitly; do not use placeholders.
+5. Return only a JSON object with keys "q1" and "q2". Do not add explanations or code fences.
+
+Example:
+Question: What occupations are shared by Maher Sabry and Til Schweiger?
+{"q1": "What occupations does Maher Sabry have?", "q2": "What occupations does Til Schweiger have?"}
+
+Question: {question}

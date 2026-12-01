@@ -4,6 +4,7 @@ from typing import Literal, TypedDict
 QuestionType = Literal["bridge", "comparison"]
 Mode = Literal["baseline", "recreate", "hybrid"]
 Status = Literal["ok", "fallback", "error"]
+DecompositionStatus = Literal["ok", "fallback"]
 
 class Passage(TypedDict):
     title: str

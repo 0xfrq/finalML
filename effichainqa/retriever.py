@@ -65,7 +65,7 @@ def retrieve(
             for d in unique_docs[:k]
         ]
 
-    # 3. Hitung document frequency (DF) dan IDF (Okapi BM25+ non-negative)
+    # 3. Hitung document frequency (DF) dan IDF (BM25Okapi non-negative)
     df: Counter = Counter()
     tf_list: List[Counter] = []
     for toks in tokenized_docs:

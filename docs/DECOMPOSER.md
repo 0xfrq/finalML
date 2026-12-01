@@ -51,6 +51,26 @@ Jika dua percobaan tetap invalid, hasilnya `status="fallback"` dan
 `subquestions == (question,)`, sehingga jalur memakai pertanyaan asli. Error
 infrastruktur (model gagal dimuat/OOM) tidak di-retry.
 
+Validasi tidak hanya memeriksa format, tetapi juga bentuk pertanyaan dan
+keterkaitan entitas:
+
+- `q1` dan `q2` harus pertanyaan yang mengandung kata tanya
+  (`who/what/which/where/when/why/how`). Pertanyaan yes/no diterima bila
+  output asli diakhiri `?`; pernyataan yang hanya ditambahi `?` oleh cleaner
+  ditolak.
+- Bridge: `q2` wajib berupa wh-question yang memuat `{bridge}` tepat satu kali.
+  Kalimat seperti `{bridge} was born in 1937.` ditolak dan memicu repair.
+- Comparison: setiap subpertanyaan wajib menyebut entitas dari pertanyaan asli
+  dan kedua subpertanyaan tidak boleh menyasar himpunan entitas yang sama.
+  Pasangan seperti dua pertanyaan yang sama-sama menyebut kedua band ditolak.
+
+Pemeriksaan ini lebih ketat daripada smoke run di
+`docs/decomposer-smoke.json`. File tersebut direkam sebelum aturan bentuk
+pertanyaan dan entitas ditambahkan; 7 dari 10 output lamanya sekarang ditolak
+dan akan memicu repair atau fallback. Jalankan ulang
+`scripts/check_decomposer_smoke.py` untuk merekam hasil dengan validator
+terbaru.
+
 ## Skema output
 
 ```text

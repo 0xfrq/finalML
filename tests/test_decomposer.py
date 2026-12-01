@@ -395,6 +395,71 @@ class TestDecomposer(unittest.TestCase):
                 "comparison",
             )
 
+    def test_bridge_rejects_statement_q2(self):
+        with self.assertRaises(DecompositionError):
+            parse_decomposition(
+                '{"q1": "Who was Jakob Lukas Schabelitz associated with?", '
+                '"q2": "{bridge} was an associate of a German philosopher."}',
+                "bridge",
+            )
+
+    def test_bridge_accepts_wh_q2(self):
+        q1, q2 = parse_decomposition(
+            '{"q1": "Who was Jakob Lukas Schabelitz associated with?", '
+            '"q2": "Which German philosopher was {bridge} associated with?"}',
+            "bridge",
+        )
+        self.assertEqual(
+            q1, "Who was Jakob Lukas Schabelitz associated with?"
+        )
+        self.assertEqual(
+            q2, "Which German philosopher was {bridge} associated with?"
+        )
+
+    def test_comparison_rejects_repeated_entity_pair(self):
+        question = "Which band was formed first, Circus Diablo or Magic Dirt?"
+        with self.assertRaises(DecompositionError):
+            parse_decomposition(
+                '{"q1": "Which band was formed earlier, Circus Diablo or '
+                'Magic Dirt?", "q2": "Which band was formed later, Circus '
+                'Diablo or Magic Dirt?"}',
+                "comparison",
+                question,
+            )
+
+    def test_comparison_rejects_missing_entity(self):
+        question = (
+            "Which cocktail's name describes how the drink looks, "
+            "Blue Hawaii or Baby Guinness?"
+        )
+        with self.assertRaises(DecompositionError):
+            parse_decomposition(
+                '{"q1": "What is the name of the cocktail that describes how '
+                'it looks?", "q2": "What is the name of the cocktail that '
+                'describes how it tastes?"}',
+                "comparison",
+                question,
+            )
+
+    def test_comparison_accepts_distinct_entities(self):
+        question = "Which author lived longer, Nelson Algren or Nathanael West?"
+        q1, q2 = parse_decomposition(
+            '{"q1": "How long did Nelson Algren live?", '
+            '"q2": "How long did Nathanael West live?"}',
+            "comparison",
+            question,
+        )
+        self.assertEqual(q1, "How long did Nelson Algren live?")
+        self.assertEqual(q2, "How long did Nathanael West live?")
+
+    def test_comparison_accepts_yes_no_question_with_mark(self):
+        q1, q2 = parse_decomposition(
+            '{"q1": "Is X American?", "q2": "Is Y American?"}',
+            "comparison",
+            "Are X and Y of the same nationality?",
+        )
+        self.assertEqual((q1, q2), ("Is X American?", "Is Y American?"))
+
     def test_output_repeating_original_question_is_rejected(self):
         question = (
             "What party does the House of Commons representative for "

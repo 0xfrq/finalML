@@ -26,16 +26,42 @@ _PLACEHOLDER_VARIANTS = re.compile(r"\{\s*bridge\s*\}|\[\s*bridge\s*\]|<\s*bridg
 VALID_TYPES = ("bridge", "comparison")
 MAX_ATTEMPTS = 2
 MAX_QUESTION_CHARS = 400
+WH_WORDS = frozenset(
+    {"who", "whom", "whose", "what", "which", "where", "when", "why", "how"}
+)
+AUX_WORDS = frozenset(
+    {
+        "am", "is", "are", "was", "were", "be", "been", "being",
+        "do", "does", "did", "have", "has", "had",
+        "can", "could", "will", "would", "shall", "should",
+        "may", "might", "must",
+    }
+)
+# Capitalised words that are too common to identify a comparison entity.
+ENTITY_STOPWORDS = WH_WORDS | AUX_WORDS | frozenset(
+    {
+        "the", "a", "an", "and", "or", "of", "in", "on", "at", "to", "for",
+        "from", "by", "with", "as", "that", "this", "these", "those", "it",
+        "its", "he", "she", "they", "we", "you", "i", "his", "her", "their",
+        "mr", "mrs", "ms", "dr", "sir", "lady", "king", "queen", "president",
+        "american", "british", "english", "french", "german", "chinese",
+        "japanese", "indian", "national", "united",
+    }
+)
 FORMAT_HINTS = {
     "bridge": (
         "Required bridge format:\n"
-        "Q1: ...\n"
-        "Q2: ... (with the literal token {bridge} exactly once)"
+        "Q1: <wh-question without {bridge}>\n"
+        "Q2: <wh-question with the literal token {bridge} exactly once>\n"
+        "Both lines must start with Who/What/Which/Where/When/Why/How and "
+        "end with '?'."
     ),
     "comparison": (
         "Required comparison format:\n"
-        "Q1: ...\n"
-        "Q2: ... (two independent questions, no {bridge})"
+        "Q1: <wh-question about the first entity>\n"
+        "Q2: <wh-question about the second entity>\n"
+        "Both questions must be independent, name their entity, not mention "
+        "the other entity, and not use {bridge}."
     ),
 }
 
@@ -194,6 +220,68 @@ def _normalize_placeholder(question: str) -> str:
     return _PLACEHOLDER_VARIANTS.sub(BRIDGE_PLACEHOLDER, question)
 
 
+_CAPITALISED_PHRASE = re.compile(
+    r"[A-Z][A-Za-z0-9'’.-]*(?:\s+[A-Z][A-Za-z0-9'’.-]*)*"
+)
+
+
+def _entity_tokens(text: str) -> set[str]:
+    """Return lowercase tokens from capitalised phrases in ``text``.
+
+    This is deliberately a heuristic: it finds the names that the model must
+    carry over from the original comparison question. Lowercase-only questions
+    simply produce an empty set and skip the entity check.
+    """
+    tokens: set[str] = set()
+    for phrase in _CAPITALISED_PHRASE.findall(text):
+        for token in re.findall(r"[a-z0-9]+", phrase.casefold()):
+            if len(token) >= 2 and token not in ENTITY_STOPWORDS:
+                tokens.add(token)
+    return tokens
+
+
+def _first_word_after_placeholder(text: str) -> str:
+    remainder = _PLACEHOLDER_VARIANTS.sub(" ", text).strip().lstrip("\"'“‘")
+    match = re.match(r"([A-Za-z]+)", remainder)
+    return match.group(1).casefold() if match else ""
+
+
+def _ends_with_question_mark(value: object) -> bool:
+    return (
+        isinstance(value, str)
+        and value.strip().rstrip("\"'”’").endswith("?")
+    )
+
+
+def _has_wh_word(text: str) -> bool:
+    return any(
+        token in WH_WORDS for token in re.findall(r"[a-z]+", text.casefold())
+    )
+
+
+def _validate_question_form(
+    raw_value: object,
+    cleaned: str,
+    name: str,
+    *,
+    require_wh: bool,
+) -> None:
+    """Reject statements that were only made to look like questions."""
+    if _has_wh_word(cleaned):
+        return
+    if (
+        not require_wh
+        and _first_word_after_placeholder(cleaned) in AUX_WORDS
+        and _ends_with_question_mark(raw_value)
+    ):
+        return
+    expected = "a wh-question" if require_wh else "a question"
+    raise DecompositionError(
+        f"{name} must be {expected} containing a question word "
+        f"(who/what/which/where/when/why/how); got {cleaned!r}"
+    )
+
+
 def parse_decomposition(
     raw: str,
     question_type: QuestionType,
@@ -244,6 +332,8 @@ def parse_decomposition(
             raise DecompositionError(
                 "q2 must ask something besides the {bridge} placeholder"
             )
+        _validate_question_form(q1_raw, q1, "q1", require_wh=False)
+        _validate_question_form(q2_raw, q2, "q2", require_wh=True)
     else:
         if BRIDGE_PLACEHOLDER in q1 or BRIDGE_PLACEHOLDER in q2:
             raise DecompositionError("comparison questions must not use {bridge}")
@@ -251,6 +341,23 @@ def parse_decomposition(
             raise DecompositionError(
                 "comparison sub-questions must be independent, not overlapping"
             )
+        _validate_question_form(q1_raw, q1, "q1", require_wh=False)
+        _validate_question_form(q2_raw, q2, "q2", require_wh=False)
+
+        if question is not None:
+            original_entities = _entity_tokens(question)
+            if original_entities:
+                q1_entities = _entity_tokens(q1) & original_entities
+                q2_entities = _entity_tokens(q2) & original_entities
+                if not q1_entities or not q2_entities:
+                    raise DecompositionError(
+                        "each comparison sub-question must name an entity from "
+                        "the original question"
+                    )
+                if q1_entities == q2_entities:
+                    raise DecompositionError(
+                        "comparison sub-questions must target different entities"
+                    )
 
     return q1, q2
 

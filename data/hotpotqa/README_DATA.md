@@ -16,3 +16,20 @@ Seluruh data dev diurutkan terlebih dahulu berdasarkan `id` sebelum diacak denga
 Pada paper asli *EffiChainQA* (Roh et al., 2024), konfigurasi FullWiki menggunakan dump Wikipedia Desember 2021 yang dipecah menjadi sekitar 37 juta paragraf dan diindeks dengan Contriever sebagai basis pengetahuan eksternal.
 
 Pada proyek ini, kita **tidak membangun indeks Wikipedia penuh (~37 juta paragraf)** karena keterbatasan komputasi dan penyimpanan. Ruang pencarian (*retrieval*) dibatasi hanya pada kandidat passage resmi per soal. Konsekuensinya, skor evaluasi tidak sepenuhnya merepresentasikan pencarian *open-domain* berskala penuh seperti di paper asli, tetapi tetap valid untuk menguji alur modular *classifier–decomposer–RecomposeNet*.
+
+## 4. Contoh Schema Input (`eval_input.jsonl` & `smoke_input.jsonl`)
+Setiap baris mengikuti kontrak `QuestionInput` (`{id, question, candidates}`) dan `Passage` (`{title, text, score}`):
+
+```json
+{
+  "id": "5a8b57f25542995d1e6f1371",
+  "question": "Were Scott Derrickson and Ed Wood of the same nationality?",
+  "candidates": [
+    {
+      "title": "Scott Derrickson",
+      "sentences": ["Scott Derrickson (born July 16, 1966) is an American director..."],
+      "text": "Scott Derrickson (born July 16, 1966) is an American director...",
+      "score": null
+    }
+  ]
+}

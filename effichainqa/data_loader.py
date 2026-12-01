@@ -29,7 +29,8 @@ if __name__ == "__main__":
     print(json.dumps({
         "id": sample["id"],
         "question": sample["question"],
-        "num_passages": len(sample["passages"]),
-        "sample_passage_title": sample["passages"][0]["title"],
+        "num_candidates": len(sample["candidates"]),
+        "sample_candidate_title": sample["candidates"][0]["title"],
+        "sample_candidate_score": sample["candidates"][0]["score"],
         "gold_type": gold[sample["id"]]["type"],
     }, indent=2, ensure_ascii=False))

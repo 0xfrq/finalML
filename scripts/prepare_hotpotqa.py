@@ -8,15 +8,16 @@ OUT_DIR.mkdir(parents=True, exist_ok=True)
 SEED = 42
 
 def format_passages(context):
-    """Mengubah format context HuggingFace menjadi list kandidat passage yang rapi."""
-    passages = []
+    """Mengubah format context HuggingFace menjadi list kandidat sesuai kontrak Passage."""
+    candidates = []
     for title, sentences in zip(context["title"], context["sentences"]):
-        passages.append({
+        candidates.append({
             "title": title,
             "sentences": sentences,
-            "text": " ".join(sentences)
+            "text": " ".join(sentences),
+            "score": None,
         })
-    return passages
+    return candidates
 
 def split_input_and_gold(samples):
     inputs, golds = [], []
@@ -24,7 +25,7 @@ def split_input_and_gold(samples):
         inputs.append({
             "id": item["id"],
             "question": item["question"],
-            "passages": format_passages(item["context"])
+            "candidates": format_passages(item["context"]),
         })
         golds.append({
             "id": item["id"],
@@ -32,8 +33,8 @@ def split_input_and_gold(samples):
             "answer": item["answer"],
             "supporting_facts": {
                 "title": item["supporting_facts"]["title"],
-                "sent_id": item["supporting_facts"]["sent_id"]
-            }
+                "sent_id": item["supporting_facts"]["sent_id"],
+            },
         })
     return inputs, golds
 

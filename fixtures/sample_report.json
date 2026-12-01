@@ -1,0 +1,28 @@
+{
+  "evaluated_ids_count": 4,
+  "metrics": {
+    "baseline": {
+      "overall": {
+        "n": 4,
+        "em": 50.0,
+        "f1": 70.0,
+        "failed": 1,
+        "median_latency_ms": 122.75
+      },
+      "bridge": {
+        "n": 2,
+        "em": 50.0,
+        "f1": 90.0,
+        "failed": 0,
+        "median_latency_ms": 122.75
+      },
+      "comparison": {
+        "n": 2,
+        "em": 50.0,
+        "f1": 50.0,
+        "failed": 1,
+        "median_latency_ms": 123.0
+      }
+    }
+  }
+}

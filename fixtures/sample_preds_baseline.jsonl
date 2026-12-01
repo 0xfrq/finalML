@@ -1,0 +1,4 @@
+{"_id": "id_01", "prediction": "eiffel tower.", "failed": false, "latency_ms": 110.5}
+{"_id": "id_02", "prediction": "Barack Obama", "failed": false, "latency_ms": 135.0}
+{"_id": "id_03", "prediction": "Yes!", "failed": false, "latency_ms": 95.2}
+{"_id": "id_04", "prediction": "", "failed": true, "latency_ms": 150.8}

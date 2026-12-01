@@ -5,6 +5,7 @@
     "bridge": "v1",
     "comparison": "v1"
   },
+  "repair_prompt_version": "v1",
   "max_new_tokens": 128,
   "do_sample": false,
   "device": "cpu",

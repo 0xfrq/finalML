@@ -8,7 +8,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
 
-from .contracts import DecompositionError, QuestionType
+from .contracts import (
+    DecompositionError,
+    DecompositionStatus,
+    QuestionType,
+    TraceRecord,
+)
 
 CONFIG_PATH = Path(__file__).with_name("decomposer_config.json")
 PROMPT_DIR = Path(__file__).with_name("prompts")
@@ -19,6 +24,20 @@ SYSTEM_PROMPT = (
 BRIDGE_PLACEHOLDER = "{bridge}"
 _PLACEHOLDER_VARIANTS = re.compile(r"\{\s*bridge\s*\}|\[\s*bridge\s*\]|<\s*bridge\s*>", re.IGNORECASE)
 VALID_TYPES = ("bridge", "comparison")
+MAX_ATTEMPTS = 2
+MAX_QUESTION_CHARS = 400
+FORMAT_HINTS = {
+    "bridge": (
+        "Required bridge format:\n"
+        "Q1: ...\n"
+        "Q2: ... (with the literal token {bridge} exactly once)"
+    ),
+    "comparison": (
+        "Required comparison format:\n"
+        "Q1: ...\n"
+        "Q2: ... (two independent questions, no {bridge})"
+    ),
+}
 
 
 class Generator(Protocol):
@@ -34,6 +53,7 @@ class DecomposerConfig:
     do_sample: bool = False
     device: str = "cpu"
     dtype: str = "auto"
+    repair_prompt_version: str = "v1"
 
     @classmethod
     def load(cls, path: Path = CONFIG_PATH) -> "DecomposerConfig":
@@ -45,6 +65,9 @@ class DecomposerConfig:
             version = prompt_version.get(question_type)
             if not isinstance(version, str) or not version.strip():
                 raise ValueError(f"{path}: prompt_version.{question_type} is required")
+        repair_version = data.get("repair_prompt_version", "v1")
+        if not isinstance(repair_version, str) or not repair_version.strip():
+            raise ValueError(f"{path}: repair_prompt_version must be a string")
         return cls(
             model_id=str(data["model_id"]),
             model_revision=str(data["model_revision"]),
@@ -53,6 +76,7 @@ class DecomposerConfig:
             do_sample=bool(data.get("do_sample", False)),
             device=str(data.get("device", "cpu")),
             dtype=str(data.get("dtype", "auto")),
+            repair_prompt_version=repair_version,
         )
 
     def metadata(self) -> dict[str, Any]:
@@ -60,6 +84,7 @@ class DecomposerConfig:
             "model_id": self.model_id,
             "model_revision": self.model_revision,
             "prompt_version": dict(self.prompt_version),
+            "repair_prompt_version": self.repair_prompt_version,
             "max_new_tokens": self.max_new_tokens,
             "do_sample": self.do_sample,
             "device": self.device,
@@ -144,9 +169,23 @@ def _field(payload: dict[str, Any], *names: str) -> Any:
 def _clean_question(value: Any, name: str) -> str:
     if not isinstance(value, str):
         raise DecompositionError(f"{name} must be a string")
-    question = " ".join(value.split())
+    question = " ".join(value.split()).strip()
     if not question:
         raise DecompositionError(f"{name} must not be empty")
+    if len(question) > MAX_QUESTION_CHARS:
+        raise DecompositionError(
+            f"{name} is longer than {MAX_QUESTION_CHARS} characters"
+        )
+    if (
+        len(question) >= 2
+        and question[0] == question[-1]
+        and question[0] in "\"'"
+    ):
+        question = question[1:-1].strip()
+        if not question:
+            raise DecompositionError(f"{name} must not be empty")
+    if not question.endswith("?"):
+        question = question.rstrip(" .;:") + "?"
     return question
 
 
@@ -155,7 +194,11 @@ def _normalize_placeholder(question: str) -> str:
     return _PLACEHOLDER_VARIANTS.sub(BRIDGE_PLACEHOLDER, question)
 
 
-def parse_decomposition(raw: str, question_type: QuestionType) -> tuple[str, str]:
+def parse_decomposition(
+    raw: str,
+    question_type: QuestionType,
+    question: str | None = None,
+) -> tuple[str, str]:
     """Parse and validate the model output for one question type."""
     _require_type(question_type)
     if not isinstance(raw, str) or not raw.strip():
@@ -179,6 +222,16 @@ def parse_decomposition(raw: str, question_type: QuestionType) -> tuple[str, str
     if q1.casefold() == q2.casefold():
         raise DecompositionError("q1 and q2 must be different questions")
 
+    if question is not None:
+        original = " ".join(question.split()).strip()
+        if not original.endswith("?"):
+            original = original.rstrip(" .;:") + "?"
+        original = original.casefold()
+        if q1.casefold() == original or q2.casefold() == original:
+            raise DecompositionError(
+                "sub-questions must not repeat the original question"
+            )
+
     if question_type == "bridge":
         if BRIDGE_PLACEHOLDER in q1:
             raise DecompositionError("q1 must not contain the {bridge} placeholder")
@@ -186,14 +239,99 @@ def parse_decomposition(raw: str, question_type: QuestionType) -> tuple[str, str
             raise DecompositionError(
                 "q2 must contain the {bridge} placeholder exactly once"
             )
-    elif BRIDGE_PLACEHOLDER in q1 or BRIDGE_PLACEHOLDER in q2:
-        raise DecompositionError("comparison questions must not use {bridge}")
+        remainder = re.sub(r"\{bridge\}", " ", q2).strip(" ?.,;:")
+        if not remainder:
+            raise DecompositionError(
+                "q2 must ask something besides the {bridge} placeholder"
+            )
+    else:
+        if BRIDGE_PLACEHOLDER in q1 or BRIDGE_PLACEHOLDER in q2:
+            raise DecompositionError("comparison questions must not use {bridge}")
+        if q1.casefold() in q2.casefold() or q2.casefold() in q1.casefold():
+            raise DecompositionError(
+                "comparison sub-questions must be independent, not overlapping"
+            )
 
     return q1, q2
 
 
+def build_repair_messages(
+    question: str,
+    question_type: QuestionType,
+    previous: str,
+    reason: str,
+    config: DecomposerConfig | None = None,
+) -> list[dict[str, str]]:
+    """Build a second-attempt prompt that asks the model to fix invalid output."""
+    _require_type(question_type)
+    config = config or DecomposerConfig.load()
+    prompt_path = (
+        PROMPT_DIR / f"repair.{config.repair_prompt_version}.txt"
+    )
+    template = prompt_path.read_text(encoding="utf-8")
+    for placeholder in ("{reason}", "{previous}", "{format_hint}"):
+        if placeholder not in template:
+            raise DecompositionError(
+                f"{prompt_path}: missing {placeholder} placeholder"
+            )
+
+    messages = build_messages(question, question_type, config)
+    messages.append({"role": "assistant", "content": previous.strip() or "(no output)"})
+    messages.append(
+        {
+            "role": "user",
+            "content": (
+                template.replace("{reason}", reason)
+                .replace("{previous}", previous.strip() or "(no output)")
+                .replace("{format_hint}", FORMAT_HINTS[question_type])
+            ),
+        }
+    )
+    return messages
+
+
+@dataclass(frozen=True)
+class DecompositionResult:
+    """Outcome of a decomposition attempt, including fallback metadata."""
+
+    status: DecompositionStatus
+    question: str
+    question_type: QuestionType
+    subquestions: tuple[str, ...]
+    reason: str | None
+    attempts: int
+    first_error: str | None = None
+    raw_outputs: tuple[str, ...] = ()
+
+    @property
+    def ok(self) -> bool:
+        return self.status == "ok"
+
+    @property
+    def q1(self) -> str | None:
+        return self.subquestions[0] if self.ok else None
+
+    @property
+    def q2(self) -> str | None:
+        return self.subquestions[1] if self.ok and len(self.subquestions) > 1 else None
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "status": self.status,
+            "question": self.question,
+            "type": self.question_type,
+            "subquestions": list(self.subquestions),
+            "q1": self.q1,
+            "q2": self.q2,
+            "reason": self.reason,
+            "attempts": self.attempts,
+            "first_error": self.first_error,
+            "raw_outputs": list(self.raw_outputs),
+        }
+
+
 class Decomposer:
-    """Adapter around a chat generator with strict HotpotQA output validation."""
+    """Adapter around a chat generator with validation, retry, and fallback."""
 
     def __init__(
         self,
@@ -207,19 +345,117 @@ class Decomposer:
     def metadata(self) -> dict[str, Any]:
         return self.config.metadata()
 
+    def _fallback(
+        self,
+        question: str,
+        question_type: QuestionType,
+        details: str,
+        attempts: int,
+        first_error: str | None,
+        raw_outputs: list[str],
+    ) -> DecompositionResult:
+        reason = f"decomposition fallback: {details}"
+        return DecompositionResult(
+            status="fallback",
+            question=question,
+            question_type=question_type,
+            subquestions=(question,),
+            reason=reason,
+            attempts=attempts,
+            first_error=first_error,
+            raw_outputs=tuple(raw_outputs),
+        )
+
+    def decompose_with_fallback(
+        self, question: str, question_type: QuestionType
+    ) -> DecompositionResult:
+        """Run up to two attempts and return a result that downstream can trace."""
+        _require_type(question_type)
+        if not isinstance(question, str) or not question.strip():
+            raise DecompositionError("question must be a non-empty string")
+        question = " ".join(question.split())
+
+        raw_outputs: list[str] = []
+        first_error: str | None = None
+        messages = build_messages(question, question_type, self.config)
+
+        for attempt in range(1, MAX_ATTEMPTS + 1):
+            try:
+                raw = self._generate(messages)
+            except Exception as exc:
+                details = (
+                    f"generation failed on attempt {attempt}: "
+                    f"{type(exc).__name__}: {exc}"
+                )
+                if first_error is not None:
+                    details = f"attempt 1: {first_error}; {details}"
+                return self._fallback(
+                    question,
+                    question_type,
+                    details,
+                    attempt,
+                    first_error,
+                    raw_outputs,
+                )
+
+            raw_outputs.append(raw)
+            try:
+                q1, q2 = parse_decomposition(raw, question_type, question)
+            except DecompositionError as exc:
+                error = str(exc)
+                if first_error is None:
+                    first_error = error
+                if attempt == MAX_ATTEMPTS:
+                    details = f"attempt 1: {first_error}; attempt {attempt}: {error}"
+                    return self._fallback(
+                        question,
+                        question_type,
+                        details,
+                        attempt,
+                        first_error,
+                        raw_outputs,
+                    )
+                messages = build_repair_messages(
+                    question,
+                    question_type,
+                    raw,
+                    error,
+                    self.config,
+                )
+                continue
+
+            return DecompositionResult(
+                status="ok",
+                question=question,
+                question_type=question_type,
+                subquestions=(q1, q2),
+                reason=None,
+                attempts=attempt,
+                first_error=first_error,
+                raw_outputs=tuple(raw_outputs),
+            )
+
+        raise AssertionError("unreachable decomposition state")
+
     def __call__(
         self, question: str, question_type: QuestionType
     ) -> tuple[str, str]:
-        messages = build_messages(question, question_type, self.config)
-        try:
-            raw = self._generate(messages)
-        except DecompositionError:
-            raise
-        except Exception as exc:
-            raise DecompositionError(
-                f"generation failed: {type(exc).__name__}: {exc}"
-            ) from exc
-        return parse_decomposition(raw, question_type)
+        """Strict wrapper: return the pair or raise when fallback is needed."""
+        result = self.decompose_with_fallback(question, question_type)
+        if not result.ok:
+            raise DecompositionError(result.reason or "decomposition failed")
+        assert result.q1 is not None and result.q2 is not None
+        return result.q1, result.q2
+
+
+def apply_decomposition_result(
+    trace: TraceRecord, result: DecompositionResult
+) -> None:
+    """Write a result to a trace, including the fallback reason."""
+    trace["predicted_type"] = result.question_type
+    trace["subquestions"] = list(result.subquestions)
+    trace["status"] = result.status
+    trace["reason"] = result.reason
 
 
 class QwenGenerator:
@@ -320,15 +556,28 @@ _default_decomposer: Decomposer | None = None
 _default_lock = threading.Lock()
 
 
-def decompose(question: str, question_type: QuestionType) -> tuple[str, str]:
-    """Decompose one question with the configured instruction model."""
+def _get_default_decomposer() -> Decomposer:
     global _default_decomposer
     if _default_decomposer is None:
         with _default_lock:
             if _default_decomposer is None:
                 config = DecomposerConfig.load()
                 _default_decomposer = Decomposer(QwenGenerator(config), config)
-    return _default_decomposer(question, question_type)
+    return _default_decomposer
+
+
+def decompose(question: str, question_type: QuestionType) -> tuple[str, str]:
+    """Strictly decompose one question, raising when fallback is required."""
+    return _get_default_decomposer()(question, question_type)
+
+
+def decompose_with_fallback(
+    question: str, question_type: QuestionType
+) -> DecompositionResult:
+    """Decompose with one retry, returning an ``ok`` or ``fallback`` result."""
+    return _get_default_decomposer().decompose_with_fallback(
+        question, question_type
+    )
 
 
 def reset_default_decomposer() -> None:

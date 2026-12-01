@@ -1,0 +1,8 @@
+Your previous answer was invalid: {reason}
+
+Previous answer:
+{previous}
+
+{format_hint}
+
+Answer the original question again. Return only the required output with no explanation.

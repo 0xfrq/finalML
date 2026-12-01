@@ -6,6 +6,7 @@
       "bridge": "v1",
       "comparison": "v1"
     },
+    "repair_prompt_version": "v1",
     "max_new_tokens": 128,
     "do_sample": false,
     "device": "cpu",
@@ -15,16 +16,22 @@
     {
       "type": "bridge",
       "question": "What party does the House of Commons representative for Congleton belong to?",
+      "status": "ok",
       "q1": "Who represents Congleton in the House of Commons?",
       "q2": "What political party does {bridge} belong to?",
-      "latency_ms": 36620.97
+      "reason": null,
+      "attempts": 1,
+      "latency_ms": 30538.79
     },
     {
       "type": "comparison",
       "question": "What occupations are shared by Maher Sabry and Til Schweiger?",
+      "status": "ok",
       "q1": "What occupations does Maher Sabry have?",
       "q2": "What occupations does Til Schweiger have?",
-      "latency_ms": 64387.88
+      "reason": null,
+      "attempts": 1,
+      "latency_ms": 92025.75
     }
   ]
 }

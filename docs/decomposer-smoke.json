@@ -1,0 +1,228 @@
+{
+  "metadata": {
+    "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+    "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "prompt_version": {
+      "bridge": "v1",
+      "comparison": "v1"
+    },
+    "repair_prompt_version": "v1",
+    "max_new_tokens": 128,
+    "do_sample": false,
+    "device": "cpu",
+    "dtype": "auto"
+  },
+  "summary": {
+    "bridge": {
+      "total": 5,
+      "ok": 5,
+      "fallback": 0,
+      "review_flags": 4,
+      "attempts": 5
+    },
+    "comparison": {
+      "total": 5,
+      "ok": 5,
+      "fallback": 0,
+      "review_flags": 3,
+      "attempts": 5
+    }
+  },
+  "cases": [
+    {
+      "id": "5a7db0915542990b8f503a30",
+      "type": "bridge",
+      "question": "What German philosopher, economist and political theorist was Jakob Lukas Schabelitz a friend and associate of?",
+      "status": "ok",
+      "q1": "Who was Jakob Lukas Schabelitz associated with?",
+      "q2": "{bridge} was an associate of a German philosopher, economist, and political theorist?",
+      "reason": null,
+      "first_error": null,
+      "attempts": 1,
+      "raw_outputs": [
+        "Q1: Who was Jakob Lukas Schabelitz associated with?\nQ2: {Bridge} was an associate of a German philosopher, economist, and political theorist."
+      ],
+      "latency_ms": 64230.44,
+      "review": {
+        "flags": [
+          "bridge_q2_not_wh"
+        ]
+      }
+    },
+    {
+      "id": "5a79e1275542990198eaefe7",
+      "type": "bridge",
+      "question": "The 19 high-rise commercial buildings covering 22 acres between 48th and 51st Streets in New York City feature which style of architecture?",
+      "status": "ok",
+      "q1": "Which architectural style does the building have?",
+      "q2": "{bridge} has this architectural style?",
+      "reason": null,
+      "first_error": null,
+      "attempts": 1,
+      "raw_outputs": [
+        "Q1: Which architectural style does the building have?\nQ2: {Bridge} has this architectural style."
+      ],
+      "latency_ms": 59741.12,
+      "review": {
+        "flags": [
+          "bridge_entity_not_matched",
+          "bridge_q2_not_wh"
+        ]
+      }
+    },
+    {
+      "id": "5a8587dd5542997b5ce40000",
+      "type": "bridge",
+      "question": "What program did this Basham brother who appeared with World Wrestling Entertainment between 2002 and 2007 participated in 2007?",
+      "status": "ok",
+      "q1": "Who were the Basham brothers that appeared with World Wrestling Entertainment (WWE)?",
+      "q2": "Which program did {bridge} participate in in 2007?",
+      "reason": null,
+      "first_error": null,
+      "attempts": 1,
+      "raw_outputs": [
+        "Q1: Who were the Basham brothers that appeared with World Wrestling Entertainment (WWE)?\nQ2: Which program did {bridge} participate in in 2007?"
+      ],
+      "latency_ms": 44020.77,
+      "review": {
+        "flags": []
+      }
+    },
+    {
+      "id": "5a7a3cea5542994f819ef182",
+      "type": "bridge",
+      "question": "Where was one of the runners born who almost broke Craig Virgin's Illinois Boys Cross Country record?",
+      "status": "ok",
+      "q1": "Which runner almost broke Craig Virgin's Illinois Boys Cross Country record?",
+      "q2": "{bridge} was born in Illinois?",
+      "reason": null,
+      "first_error": null,
+      "attempts": 1,
+      "raw_outputs": [
+        "Q1: Which runner almost broke Craig Virgin's Illinois Boys Cross Country record?\nQ2: {Bridge} was born in Illinois."
+      ],
+      "latency_ms": 354735.55,
+      "review": {
+        "flags": [
+          "bridge_q2_not_wh"
+        ]
+      }
+    },
+    {
+      "id": "5ae5f3bb5542996de7b71a7e",
+      "type": "bridge",
+      "question": "Which star of The Human Stain was born in 1937?",
+      "status": "ok",
+      "q1": "When was the actor who played Nathan Price in \"The Human Stain\" born?",
+      "q2": "{bridge} was born in 1937?",
+      "reason": null,
+      "first_error": null,
+      "attempts": 1,
+      "raw_outputs": [
+        "Q1: When was the actor who played Nathan Price in \"The Human Stain\" born?\nQ2: {Bridge} was born in 1937."
+      ],
+      "latency_ms": 266722.36,
+      "review": {
+        "flags": [
+          "bridge_q2_not_wh"
+        ]
+      }
+    },
+    {
+      "id": "5a72aec45542994cef4bc3d7",
+      "type": "comparison",
+      "question": "Which author lived longer, Nelson Algren or Nathanael West?",
+      "status": "ok",
+      "q1": "How long did Nelson Algren live?",
+      "q2": "How long did Nathanael West live?",
+      "reason": null,
+      "first_error": null,
+      "attempts": 1,
+      "raw_outputs": [
+        "{\n  \"q1\": \"How long did Nelson Algren live?\",\n  \"q2\": \"How long did Nathanael West live?\"\n}"
+      ],
+      "latency_ms": 39564.44,
+      "review": {
+        "flags": []
+      }
+    },
+    {
+      "id": "5abf08985542997719eab625",
+      "type": "comparison",
+      "question": "Which band was formed first, Circus Diablo or Magic Dirt?",
+      "status": "ok",
+      "q1": "Which band was formed earlier, Circus Diablo or Magic Dirt?",
+      "q2": "Which band was formed later, Circus Diablo or Magic Dirt?",
+      "reason": null,
+      "first_error": null,
+      "attempts": 1,
+      "raw_outputs": [
+        "{\n  \"q1\": \"Which band was formed earlier, Circus Diablo or Magic Dirt?\",\n  \"q2\": \"Which band was formed later, Circus Diablo or Magic Dirt?\"\n}"
+      ],
+      "latency_ms": 47812.75,
+      "review": {
+        "flags": [
+          "both_subquestions_match_same_entity"
+        ]
+      }
+    },
+    {
+      "id": "5a711ef85542994082a3e5ac",
+      "type": "comparison",
+      "question": "Which hospital, the Psychiatric Institute of Washington or Howard University Hospital, is known for serving the African American community including former slaves?",
+      "status": "ok",
+      "q1": "Which hospital serves the African American community?",
+      "q2": "Which hospital is known for serving former slaves?",
+      "reason": null,
+      "first_error": null,
+      "attempts": 1,
+      "raw_outputs": [
+        "{\n  \"q1\": \"Which hospital serves the African American community?\",\n  \"q2\": \"Which hospital is known for serving former slaves?\"\n}"
+      ],
+      "latency_ms": 42775.3,
+      "review": {
+        "flags": [
+          "comparison_entities_not_matched"
+        ]
+      }
+    },
+    {
+      "id": "5a83108d55429966c78a6b1e",
+      "type": "comparison",
+      "question": "Which cocktail's name describes how the drink looks, Blue Hawaii or Baby Guinness?",
+      "status": "ok",
+      "q1": "What is the name of the cocktail that describes how it looks like?",
+      "q2": "What is the name of the cocktail that describes how it tastes?",
+      "reason": null,
+      "first_error": null,
+      "attempts": 1,
+      "raw_outputs": [
+        "{\n  \"q1\": \"What is the name of the cocktail that describes how it looks like?\",\n  \"q2\": \"What is the name of the cocktail that describes how it tastes?\"\n}"
+      ],
+      "latency_ms": 42851.84,
+      "review": {
+        "flags": [
+          "comparison_entities_not_matched"
+        ]
+      }
+    },
+    {
+      "id": "5ae4ebeb55429908b63264bb",
+      "type": "comparison",
+      "question": "Are Jiujiang, Guangdong and Ruzhou located in the same Chinese district?",
+      "status": "ok",
+      "q1": "Which district is Jiujiang, Guangdong located in?",
+      "q2": "Which district is Ruzhou located in?",
+      "reason": null,
+      "first_error": null,
+      "attempts": 1,
+      "raw_outputs": [
+        "{\n  \"q1\": \"Which district is Jiujiang, Guangdong located in?\",\n  \"q2\": \"Which district is Ruzhou located in?\"\n}"
+      ],
+      "latency_ms": 41682.01,
+      "review": {
+        "flags": []
+      }
+    }
+  ]
+}

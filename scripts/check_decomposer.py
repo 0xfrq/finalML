@@ -6,7 +6,6 @@ from time import perf_counter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from effichainqa.contracts import DecompositionError
 from effichainqa.decomposer import Decomposer, DecomposerConfig, QwenGenerator
 
 CASES = [
@@ -43,26 +42,23 @@ def main() -> None:
 
     for question_type, question in CASES:
         start = perf_counter()
-        try:
-            q1, q2 = decomposer(question, question_type)
-            case = {
-                "type": question_type,
-                "question": question,
-                "q1": q1,
-                "q2": q2,
-                "latency_ms": round((perf_counter() - start) * 1000, 2),
-            }
-            print(f"[{question_type}] q1: {q1}")
-            print(f"[{question_type}] q2: {q2}")
-        except DecompositionError as exc:
+        result = decomposer.decompose_with_fallback(question, question_type)
+        case = {
+            "type": question_type,
+            "question": question,
+            "status": result.status,
+            "q1": result.q1,
+            "q2": result.q2,
+            "reason": result.reason,
+            "attempts": result.attempts,
+            "latency_ms": round((perf_counter() - start) * 1000, 2),
+        }
+        if result.ok:
+            print(f"[{question_type}] q1: {result.q1}")
+            print(f"[{question_type}] q2: {result.q2}")
+        else:
             failed = True
-            case = {
-                "type": question_type,
-                "question": question,
-                "error": str(exc),
-                "latency_ms": round((perf_counter() - start) * 1000, 2),
-            }
-            print(f"[{question_type}] ERROR: {exc}", file=sys.stderr)
+            print(f"[{question_type}] FALLBACK: {result.reason}", file=sys.stderr)
         results["cases"].append(case)
 
     if args.output is not None:

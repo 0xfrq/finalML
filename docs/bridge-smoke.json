@@ -1,0 +1,351 @@
+{
+  "metadata": {
+    "timestamp_utc": "2026-12-02T06:46:45+00:00",
+    "git_commit": "e5c0a3572263e5a2d5f40fb4e81dc277be2cda13",
+    "git_branch": "feat/bridge-hop",
+    "git_dirty": false,
+    "python": "3.11.9",
+    "reader": {
+      "model_name": "google/flan-t5-small",
+      "model_revision": "0fc9ddf78a1e988dac52e2dac162b0ede4fd74ab",
+      "max_context_tokens": 400,
+      "max_input_tokens": 512,
+      "max_new_tokens": 16,
+      "num_beams": 1,
+      "do_sample": false,
+      "device": "cpu",
+      "torch_version": "2.15.0+cpu",
+      "transformers_version": "5.24.1"
+    },
+    "retriever": {
+      "top_k": 5,
+      "algorithm": "BM25Okapi",
+      "k1": 1.5,
+      "b": 0.75
+    },
+    "decomposition_source": "precomputed bridge q1/q2 for the selected smoke cases"
+  },
+  "summary": {
+    "total": 2,
+    "ok": 2,
+    "fallback": 0,
+    "error": 0,
+    "assertions_passed": 2
+  },
+  "cases": [
+    {
+      "id": "5a7db0915542990b8f503a30",
+      "question": "What German philosopher, economist and political theorist was Jakob Lukas Schabelitz a friend and associate of?",
+      "q1": "Who was Jakob Lukas Schabelitz associated with?",
+      "a1": "Karl Marx and Frederick Engels",
+      "q2_template": "Which German philosopher was {bridge} associated with?",
+      "q2_filled": "Which German philosopher was Karl Marx and Frederick Engels associated with?",
+      "status": "ok",
+      "reason": null,
+      "answer": "Karl Marx",
+      "evidence_titles": {
+        "hop1": [
+          "Jakob Lukas Schabelitz",
+          "Rainer Forst",
+          "Ludwig Heinrich von Jakob",
+          "Tatjana Višak",
+          "Karl Marx"
+        ],
+        "hop2": [
+          "Jakob Lukas Schabelitz",
+          "Karl Marx",
+          "Rainer Forst",
+          "Tatjana Višak",
+          "Ludwig Heinrich von Jakob"
+        ],
+        "original": [
+          "Jakob Lukas Schabelitz",
+          "Ludwig Heinrich von Jakob",
+          "Karl Marx",
+          "James Mill",
+          "Vladimir Jovanović"
+        ],
+        "merged": [
+          "Jakob Lukas Schabelitz",
+          "Karl Marx",
+          "Rainer Forst",
+          "Tatjana Višak",
+          "Ludwig Heinrich von Jakob",
+          "James Mill",
+          "Vladimir Jovanović"
+        ]
+      },
+      "assertions": {
+        "hop1_answer_present": true,
+        "placeholder_removed": true,
+        "hop2_query_changed": true,
+        "hop2_query_recorded": true,
+        "evidence_merged_without_duplicates": true,
+        "final_answer_present": true,
+        "trace_has_contract_fields": true
+      },
+      "assertions_passed": true,
+      "latency_ms": 1245.58,
+      "trace": {
+        "id": "5a7db0915542990b8f503a30",
+        "mode": "recreate",
+        "predicted_type": "bridge",
+        "subquestions": [
+          "Who was Jakob Lukas Schabelitz associated with?",
+          "Which German philosopher was Karl Marx and Frederick Engels associated with?"
+        ],
+        "subanswers": [
+          "Karl Marx and Frederick Engels"
+        ],
+        "retrievals": [
+          {
+            "stage": "hop1",
+            "query": "Who was Jakob Lukas Schabelitz associated with?",
+            "titles": [
+              "Jakob Lukas Schabelitz",
+              "Rainer Forst",
+              "Ludwig Heinrich von Jakob",
+              "Tatjana Višak",
+              "Karl Marx"
+            ]
+          },
+          {
+            "stage": "hop2",
+            "query": "Which German philosopher was Karl Marx and Frederick Engels associated with?",
+            "titles": [
+              "Jakob Lukas Schabelitz",
+              "Karl Marx",
+              "Rainer Forst",
+              "Tatjana Višak",
+              "Ludwig Heinrich von Jakob"
+            ]
+          },
+          {
+            "stage": "original",
+            "query": "What German philosopher, economist and political theorist was Jakob Lukas Schabelitz a friend and associate of?",
+            "titles": [
+              "Jakob Lukas Schabelitz",
+              "Ludwig Heinrich von Jakob",
+              "Karl Marx",
+              "James Mill",
+              "Vladimir Jovanović"
+            ]
+          }
+        ],
+        "answer": "Karl Marx",
+        "latency_ms": 1245.5826999939745,
+        "status": "ok",
+        "reason": null
+      }
+    },
+    {
+      "id": "5a8587dd5542997b5ce40000",
+      "question": "What program did this Basham brother who appeared with World Wrestling Entertainment between 2002 and 2007 participated in 2007?",
+      "q1": "Who were the Basham brothers that appeared with World Wrestling Entertainment (WWE)?",
+      "a1": "Danny Basham",
+      "q2_template": "Which program did {bridge} participate in in 2007?",
+      "q2_filled": "Which program did Danny Basham participate in in 2007?",
+      "status": "ok",
+      "reason": null,
+      "answer": "Raw",
+      "evidence_titles": {
+        "hop1": [
+          "The Basham Brothers",
+          "TNA Entertainment, LLC v. Wittenstein",
+          "2007 WWE draft",
+          "Doug Basham",
+          "List of WWE Hardcore Champions"
+        ],
+        "hop2": [
+          "Daniel Hollie",
+          "Doug Basham",
+          "The Basham Brothers",
+          "2007 WWE draft",
+          "List of WWE Hardcore Champions"
+        ],
+        "original": [
+          "Doug Basham",
+          "Daniel Hollie",
+          "2007 WWE draft",
+          "List of WWE Hardcore Champions",
+          "Bruce Prichard"
+        ],
+        "merged": [
+          "Daniel Hollie",
+          "Doug Basham",
+          "The Basham Brothers",
+          "2007 WWE draft",
+          "List of WWE Hardcore Champions",
+          "TNA Entertainment, LLC v. Wittenstein",
+          "Bruce Prichard"
+        ]
+      },
+      "assertions": {
+        "hop1_answer_present": true,
+        "placeholder_removed": true,
+        "hop2_query_changed": true,
+        "hop2_query_recorded": true,
+        "evidence_merged_without_duplicates": true,
+        "final_answer_present": true,
+        "trace_has_contract_fields": true
+      },
+      "assertions_passed": true,
+      "latency_ms": 759.81,
+      "trace": {
+        "id": "5a8587dd5542997b5ce40000",
+        "mode": "recreate",
+        "predicted_type": "bridge",
+        "subquestions": [
+          "Who were the Basham brothers that appeared with World Wrestling Entertainment (WWE)?",
+          "Which program did Danny Basham participate in in 2007?"
+        ],
+        "subanswers": [
+          "Danny Basham"
+        ],
+        "retrievals": [
+          {
+            "stage": "hop1",
+            "query": "Who were the Basham brothers that appeared with World Wrestling Entertainment (WWE)?",
+            "titles": [
+              "The Basham Brothers",
+              "TNA Entertainment, LLC v. Wittenstein",
+              "2007 WWE draft",
+              "Doug Basham",
+              "List of WWE Hardcore Champions"
+            ]
+          },
+          {
+            "stage": "hop2",
+            "query": "Which program did Danny Basham participate in in 2007?",
+            "titles": [
+              "Daniel Hollie",
+              "Doug Basham",
+              "The Basham Brothers",
+              "2007 WWE draft",
+              "List of WWE Hardcore Champions"
+            ]
+          },
+          {
+            "stage": "original",
+            "query": "What program did this Basham brother who appeared with World Wrestling Entertainment between 2002 and 2007 participated in 2007?",
+            "titles": [
+              "Doug Basham",
+              "Daniel Hollie",
+              "2007 WWE draft",
+              "List of WWE Hardcore Champions",
+              "Bruce Prichard"
+            ]
+          }
+        ],
+        "answer": "Raw",
+        "latency_ms": 759.8074999987148,
+        "status": "ok",
+        "reason": null
+      }
+    }
+  ],
+  "traces": [
+    {
+      "id": "5a7db0915542990b8f503a30",
+      "mode": "recreate",
+      "predicted_type": "bridge",
+      "subquestions": [
+        "Who was Jakob Lukas Schabelitz associated with?",
+        "Which German philosopher was Karl Marx and Frederick Engels associated with?"
+      ],
+      "subanswers": [
+        "Karl Marx and Frederick Engels"
+      ],
+      "retrievals": [
+        {
+          "stage": "hop1",
+          "query": "Who was Jakob Lukas Schabelitz associated with?",
+          "titles": [
+            "Jakob Lukas Schabelitz",
+            "Rainer Forst",
+            "Ludwig Heinrich von Jakob",
+            "Tatjana Višak",
+            "Karl Marx"
+          ]
+        },
+        {
+          "stage": "hop2",
+          "query": "Which German philosopher was Karl Marx and Frederick Engels associated with?",
+          "titles": [
+            "Jakob Lukas Schabelitz",
+            "Karl Marx",
+            "Rainer Forst",
+            "Tatjana Višak",
+            "Ludwig Heinrich von Jakob"
+          ]
+        },
+        {
+          "stage": "original",
+          "query": "What German philosopher, economist and political theorist was Jakob Lukas Schabelitz a friend and associate of?",
+          "titles": [
+            "Jakob Lukas Schabelitz",
+            "Ludwig Heinrich von Jakob",
+            "Karl Marx",
+            "James Mill",
+            "Vladimir Jovanović"
+          ]
+        }
+      ],
+      "answer": "Karl Marx",
+      "latency_ms": 1245.5826999939745,
+      "status": "ok",
+      "reason": null
+    },
+    {
+      "id": "5a8587dd5542997b5ce40000",
+      "mode": "recreate",
+      "predicted_type": "bridge",
+      "subquestions": [
+        "Who were the Basham brothers that appeared with World Wrestling Entertainment (WWE)?",
+        "Which program did Danny Basham participate in in 2007?"
+      ],
+      "subanswers": [
+        "Danny Basham"
+      ],
+      "retrievals": [
+        {
+          "stage": "hop1",
+          "query": "Who were the Basham brothers that appeared with World Wrestling Entertainment (WWE)?",
+          "titles": [
+            "The Basham Brothers",
+            "TNA Entertainment, LLC v. Wittenstein",
+            "2007 WWE draft",
+            "Doug Basham",
+            "List of WWE Hardcore Champions"
+          ]
+        },
+        {
+          "stage": "hop2",
+          "query": "Which program did Danny Basham participate in in 2007?",
+          "titles": [
+            "Daniel Hollie",
+            "Doug Basham",
+            "The Basham Brothers",
+            "2007 WWE draft",
+            "List of WWE Hardcore Champions"
+          ]
+        },
+        {
+          "stage": "original",
+          "query": "What program did this Basham brother who appeared with World Wrestling Entertainment between 2002 and 2007 participated in 2007?",
+          "titles": [
+            "Doug Basham",
+            "Daniel Hollie",
+            "2007 WWE draft",
+            "List of WWE Hardcore Champions",
+            "Bruce Prichard"
+          ]
+        }
+      ],
+      "answer": "Raw",
+      "latency_ms": 759.8074999987148,
+      "status": "ok",
+      "reason": null
+    }
+  ]
+}

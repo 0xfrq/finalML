@@ -73,7 +73,7 @@ class TestDecomposer(unittest.TestCase):
         self.assertEqual(q2, "What party does {bridge} belong to?")
         self.assertEqual(q2.count("{bridge}"), 1)
         self.assertIsNotNone(generator.messages)
-        self.assertIn("intermediate entity", generator.messages[1]["content"])
+        self.assertIn("{bridge} exactly once", generator.messages[1]["content"])
         self.assertIn("{bridge}", generator.messages[1]["content"])
         self.assertIn("Q1:", generator.messages[1]["content"])
 
@@ -199,15 +199,15 @@ class TestDecomposer(unittest.TestCase):
             metadata["model_revision"],
             "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
         )
-        self.assertEqual(metadata["prompt_version"]["bridge"], "v1")
-        self.assertEqual(metadata["prompt_version"]["comparison"], "v1")
-        self.assertEqual(metadata["repair_prompt_version"], "v1")
+        self.assertEqual(metadata["prompt_version"]["bridge"], "v2")
+        self.assertEqual(metadata["prompt_version"]["comparison"], "v2")
+        self.assertEqual(metadata["repair_prompt_version"], "v2")
         self.assertEqual(metadata["dtype"], "auto")
 
     def test_decomposer_metadata_helper(self):
         metadata = decomposer_metadata()
         self.assertEqual(metadata["model_id"], "Qwen/Qwen2.5-1.5B-Instruct")
-        self.assertEqual(metadata["prompt_version"]["bridge"], "v1")
+        self.assertEqual(metadata["prompt_version"]["bridge"], "v2")
 
     def test_build_messages_rejects_empty_question(self):
         with self.assertRaises(DecompositionError):
@@ -242,7 +242,7 @@ class TestDecomposer(unittest.TestCase):
         self.assertIn("{bridge}", result.first_error or "")
         self.assertEqual(len(generator.history[1]), 4)
         repair_message = generator.history[1][-1]["content"]
-        self.assertIn("previous answer was invalid", repair_message.lower())
+        self.assertIn("failed validation", repair_message.lower())
         self.assertIn("placeholder", repair_message)
         self.assertIn("Fiona Bruce", repair_message)
 

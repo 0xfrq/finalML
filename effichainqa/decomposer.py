@@ -14,6 +14,7 @@ from .contracts import (
     QuestionType,
     TraceRecord,
 )
+from .structured_decomposition import propose
 
 CONFIG_PATH = Path(__file__).with_name("decomposer_config.json")
 PROMPT_DIR = Path(__file__).with_name("prompts")
@@ -656,7 +657,11 @@ class QwenGenerator:
 
 def decomposer_metadata() -> dict[str, Any]:
     """Return the configured model and prompt versions without loading weights."""
-    return DecomposerConfig.load().metadata()
+    metadata = DecomposerConfig.load().metadata()
+    metadata["structured_first"] = True
+    if model := os.getenv("DECOMPOSER_OLLAMA_MODEL", "").strip():
+        metadata["ollama_model"] = model
+    return metadata
 
 
 _default_decomposer: Decomposer | None = None
@@ -669,19 +674,43 @@ def _get_default_decomposer() -> Decomposer:
         with _default_lock:
             if _default_decomposer is None:
                 config = DecomposerConfig.load()
-                _default_decomposer = Decomposer(QwenGenerator(config), config)
+                model = os.getenv("DECOMPOSER_OLLAMA_MODEL", "").strip()
+                if model:
+                    from .ollama_decomposer import OllamaGenerator
+
+                    generate = OllamaGenerator(model, max_new_tokens=config.max_new_tokens)
+                else:
+                    generate = QwenGenerator(config)
+                _default_decomposer = Decomposer(generate, config)
     return _default_decomposer
 
 
 def decompose(question: str, question_type: QuestionType) -> tuple[str, str]:
     """Strictly decompose one question, raising when fallback is required."""
-    return _get_default_decomposer()(question, question_type)
+    result = decompose_with_fallback(question, question_type)
+    if not result.ok:
+        raise DecompositionError(result.reason or "decomposition failed")
+    q1, q2 = result.subquestions
+    return q1, q2
 
 
 def decompose_with_fallback(
     question: str, question_type: QuestionType
 ) -> DecompositionResult:
-    """Decompose with one retry, returning an ``ok`` or ``fallback`` result."""
+    """Validate a question-only rewrite or call the configured rewriter."""
+    _require_type(question_type)
+    if not isinstance(question, str) or not question.strip():
+        raise DecompositionError("question must be a non-empty string")
+    question = " ".join(question.split())
+    proposal = propose(question, question_type)
+    if proposal is not None:
+        raw = json.dumps({"q1": proposal[0], "q2": proposal[1]})
+        try:
+            pair = parse_decomposition(raw, question_type, question)
+        except DecompositionError:
+            pass
+        else:
+            return DecompositionResult("ok", question, question_type, pair, None, 0)
     return _get_default_decomposer().decompose_with_fallback(
         question, question_type
     )

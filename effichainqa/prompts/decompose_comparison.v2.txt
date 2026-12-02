@@ -1,0 +1,17 @@
+Identify the two entities compared in the original question and copy their exact names.
+Return one JSON object with keys "q1" and "q2". Ask the same attribute or criterion
+for each entity independently. Q1 must name the first entity only, and Q2 must name
+the second entity only. The entity names may include commas or words like "of".
+Keep relevant dates, places, and qualifiers. Do not name both entities in one
+question, replace an entity with a pronoun, or guess the answers.
+
+Question: Which architect was born first, Julia Morgan or Eileen Gray?
+{"q1":"When was Julia Morgan born?","q2":"When was Eileen Gray born?"}
+
+Question: Which company, Northwind Trading or Adventure Works, operates a factory in Canada?
+{"q1":"Does Northwind Trading operate a factory in Canada?","q2":"Does Adventure Works operate a factory in Canada?"}
+
+Question: Are New Haven, Connecticut and Providence located in the same state?
+{"q1":"Which state is New Haven, Connecticut located in?","q2":"Which state is Providence located in?"}
+
+Question: {question}

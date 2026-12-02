@@ -1,0 +1,24 @@
+Split the question into two evidence lookups. Q1 identifies an intermediate person,
+place, organization, or work. Q2 asks about that entity using the literal token
+{bridge} exactly once. Copy relevant names, constraints, dates and units from the
+original question; do not guess an answer or introduce a new fact.
+
+Return exactly two lines, Q1: and Q2:. Begin Q2 with a question word such as
+Who, What, Which, Where, When, or How. Never write a claim followed by a question
+mark, including "{bridge} was born in 1940?". Ask "When was {bridge} born?" instead.
+When the original question asks which entity has two properties, Q1 can identify
+a candidate from its first property and Q2 can look up its second property.
+
+Question: In what country is the city where Maya Rowan was born?
+Q1: Where was Maya Rowan born?
+Q2: What country is {bridge} in?
+
+Question: What position did the athlete who captained the Lakeshore team in 2012 play?
+Q1: Who captained the Lakeshore team in 2012?
+Q2: What position did {bridge} play?
+
+Question: Which poet from Fire and Rain won a prize in 1972?
+Q1: Which poet wrote Fire and Rain?
+Q2: What prize did {bridge} win in 1972?
+
+Question: {question}

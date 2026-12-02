@@ -1,0 +1,12 @@
+The previous output failed validation for this reason: {reason}
+
+Previous output:
+{previous}
+
+Rebuild the two questions from the original question above. Preserve its meaning.
+For bridge, start Q2 with a question word and use {bridge} exactly once as an
+entity inside the question. For comparison, copy one original entity into Q1
+and the other into Q2, then ask about the same attribute for each.
+
+{format_hint}
+Return only the two questions in the required format.

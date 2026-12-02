@@ -71,6 +71,26 @@ Semua 10 ID menghasilkan jawaban dan diterima scorer, dengan EM 30%,
 F1 30%, dan median latensi 1.115 ms. Latensi soal pertama mencakup
 pemuatan model dari cache. Angka ini berasal dari smoke set 10 soal.
 
+## Mode recreate (FINA-10)
+
+Mode `recreate` memakai model klasifikasi di
+`artifacts/fina04/classifier.joblib` untuk memilih jalur bridge atau
+comparison. Dekomposer memvalidasi dua subpertanyaan dan mencoba sekali lagi
+jika formatnya keliru. Jika dekomposisi tetap gagal, runner memakai pertanyaan
+asli dengan prosesor baseline dan mencatat `status=fallback` serta alasannya.
+Semua jalur memakai BM25 (`k=5`) dan [reader dengan batas konteks 400 token](docs/READER.md).
+
+Jalankan dari root repo dengan Python 3.12.
+
+```console
+python -m pip install -r requirements.txt -r requirements-classifier.txt
+python -m effichainqa --dataset data/hotpotqa/smoke_input.jsonl --ids data/hotpotqa/smoke_ids.json --mode recreate --output outputs/recreate-smoke-rerun.jsonl
+python eval/scorer.py --gold data/hotpotqa/smoke_gold.jsonl --preds recreate=outputs/recreate-smoke-rerun.jsonl
+```
+
+Pemanggilan pertama mengunduh model sesuai revisi yang dikunci di
+`effichainqa/decomposer_config.json` dan `effichainqa/reader.py`.
+
 ## Decomposer
 
 Adapter `decompose(question, type)` memecah soal bridge atau comparison menjadi

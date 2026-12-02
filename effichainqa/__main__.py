@@ -42,19 +42,31 @@ def main() -> None:
     parser.add_argument("--stub", action="store_true", help="Use the fictional fixture")
     args = parser.parse_args()
 
-    if args.stub:
-        process = process_fixture
-    elif args.mode == "baseline":
-        from .baseline import make_baseline_processor
-        from .reader import read
-        from .retriever import retrieve
-
-        process = make_baseline_processor(retrieve=retrieve, read=read)
-    else:
-        parser.error("recreate currently requires --stub")
-
     error_count = 0
     try:
+        if args.stub:
+            process = process_fixture
+        else:
+            from .reader import read
+            from .retriever import retrieve
+
+            if args.mode == "baseline":
+                from .baseline import make_baseline_processor
+
+                process = make_baseline_processor(retrieve=retrieve, read=read)
+            else:
+                from .classifier import load_classifier
+                from .decomposer import decompose_with_fallback
+                from .recreate import make_recreate_processor
+
+                classifier_path = Path(__file__).resolve().parents[1] / "artifacts/fina04/classifier.joblib"
+                process = make_recreate_processor(
+                    classify=load_classifier(classifier_path),
+                    decompose=decompose_with_fallback,
+                    retrieve=retrieve,
+                    read=read,
+                )
+
         ids = load_ids(args.ids)
         dataset = load_dataset(args.dataset)
         args.output.parent.mkdir(parents=True, exist_ok=True)

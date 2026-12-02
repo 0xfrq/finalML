@@ -262,9 +262,20 @@ Setiap angka dan klaim pada laporan ini terhubung langsung ke berkas berikut di 
 | **Hasil Retrieval Hybrid (`FINA-17`)** | [`docs/hybrid-smoke.json`](hybrid-smoke.json), [`docs/HYBRID.md`](HYBRID.md), [`outputs/fina17-baseline-bm25-smoke.jsonl`](../outputs/fina17-baseline-bm25-smoke.jsonl), [`outputs/fina17-baseline-hybrid-smoke.jsonl`](../outputs/fina17-baseline-hybrid-smoke.jsonl), [`outputs/fina17-multihop-recreate-4ids.jsonl`](../outputs/fina17-multihop-recreate-4ids.jsonl), [`outputs/fina17-multihop-hybrid-4ids.jsonl`](../outputs/fina17-multihop-hybrid-4ids.jsonl), [`scripts/run_hybrid_eval.py`](../scripts/run_hybrid_eval.py) | Recall@5 eval 51,50% -> 54,50%, single-pass smoke EM 30,00% -> 40,00%, cache 1.092 passage (`100%` hit). |
 | **Evaluator Resmi** | [`eval/scorer.py`](../eval/scorer.py) | Perhitungan EM, F1, `Empty/Failed`, dan median latency sesuai normalisasi resmi HotpotQA. |
 
-### Perintah Verifikasi Ulang Metrik Utama
+### Perintah Verifikasi Ulang Metrik, Tautan, dan LaTeX
 
 ```powershell
+# 1. Verifikasi skor benchmark utama 100 soal (FINA-11) & irisan non-gagal (N=99)
 python eval/scorer.py --gold data/hotpotqa/eval_gold.jsonl --preds baseline=outputs/fina11-baseline-eval.jsonl recreate=outputs/fina11-recreate-eval.jsonl
 python eval/scorer.py --gold data/hotpotqa/eval_gold.jsonl --preds baseline=outputs/fina11-baseline-eval.jsonl recreate=outputs/fina11-recreate-eval.jsonl --intersection
+
+# 2. Verifikasi skor single-pass smoke retrieval hybrid (FINA-17)
+python eval/scorer.py --gold data/hotpotqa/smoke_gold.jsonl --preds bm25=outputs/fina17-baseline-bm25-smoke.jsonl hybrid=outputs/fina17-baseline-hybrid-smoke.jsonl
+
+# 3. Verifikasi seluruh tautan relatif Markdown (disk + git ls-files) dan sintaks LaTeX
+python scripts/check_markdown_links.py
+python scripts/validate_tex.py
+
+# 4. Kompilasi PDF LaTeX (pada lingkungan dengan TeX Live / Underleaf yang memuat images/unesa.png)
+pdflatex -interaction=nonstopmode revised-main.tex
 ```

@@ -180,6 +180,11 @@ python eval/scorer.py --gold data/hotpotqa/eval_gold.jsonl --preds baseline=outp
 Opsi retrieval hybrid menggabungkan BM25 dan dense embedding `sentence-transformers/all-MiniLM-L6-v2` (384-dim, cache `safetensors` untuk 1.092 kandidat unik) melalui *reciprocal rank fusion* (`k=60`). Recall@5 meningkat dari **50,00% -> 70,00%** pada smoke (10 soal) dan **51,50% -> 54,50%** pada eval (100 soal), serta menaikkan EM/F1 single-pass smoke dari **30,00% -> 40,00%** (`+56,54 ms`).
 
 - Kode & laporan: [`effichainqa/hybrid_retriever.py`](effichainqa/hybrid_retriever.py), [`docs/HYBRID.md`](docs/HYBRID.md), [`docs/hybrid-smoke.json`](docs/hybrid-smoke.json)
+- Cache & trace FINA-17: [`artifacts/fina17/embedding_cache.safetensors`](artifacts/fina17/embedding_cache.safetensors), [`outputs/fina17-baseline-bm25-smoke.jsonl`](outputs/fina17-baseline-bm25-smoke.jsonl), [`outputs/fina17-baseline-hybrid-smoke.jsonl`](outputs/fina17-baseline-hybrid-smoke.jsonl), [`outputs/fina17-multihop-recreate-4ids.jsonl`](outputs/fina17-multihop-recreate-4ids.jsonl), [`outputs/fina17-multihop-hybrid-4ids.jsonl`](outputs/fina17-multihop-hybrid-4ids.jsonl)
+
+```powershell
+python eval/scorer.py --gold data/hotpotqa/smoke_gold.jsonl --preds bm25=outputs/fina17-baseline-bm25-smoke.jsonl hybrid=outputs/fina17-baseline-hybrid-smoke.jsonl
+```
 
 ## Laporan hasil dan analisis kesalahan (FINA-12)
 
@@ -187,6 +192,13 @@ Laporan lengkap metode, diagram arsitektur, referensi Tabel 5 paper EffiChainQA 
 
 - Laporan Markdown GitHub: [`docs/REPORT.md`](docs/REPORT.md)
 - Laporan akademik LaTeX: [`revised-main.tex`](revised-main.tex)
+- Proyek LaTeX FinalML (Underleaf): [https://underleaf.fariqdoing.tech/project/cfe51cdb272dd240bc6002a8](https://underleaf.fariqdoing.tech/project/cfe51cdb272dd240bc6002a8)
+
+```powershell
+python scripts/check_markdown_links.py
+python scripts/validate_tex.py
+pdflatex -interaction=nonstopmode revised-main.tex
+```
 
 ## Decomposer
 

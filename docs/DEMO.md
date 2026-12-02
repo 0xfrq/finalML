@@ -25,9 +25,9 @@ was Jakob Lukas Schabelitz a friend and associate of?
 
 1. Masukkan jawaban `hop1` ke `{bridge}` pada subsoal kedua untuk membentuk kueri `hop2`.
 2. Gabungkan passage dengan prioritas `hop2` → `hop1` → `original` dan hilangkan duplikat.
-3. FLAN-T5-small menerima pertanyaan asli, kandidat gabungan, dan pasangan
-   subsoal/jawaban `hop1` sebagai hint. Jalur bridge memakai retrieval `hop2`
-   langsung sebagai konteks final reader.
+3. Reader akhir memakai kandidat gabungan tersebut, dengan passage `hop2`
+   berprioritas, sebagai konteks. FLAN-T5-small juga menerima pertanyaan asli
+   dan pasangan subsoal/jawaban `hop1` sebagai hint.
 
 **Jawaban akhir recreate** — `Karl Marx`. **Gold** — `Karl Marx`.
 Skor per soal EM 1 dan F1 1. Jawaban perantara memuat dua nama, sementara

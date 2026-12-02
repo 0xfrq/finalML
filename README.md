@@ -71,6 +71,92 @@ Semua 10 ID menghasilkan jawaban dan diterima scorer, dengan EM 30%,
 F1 30%, dan median latensi 1.115 ms. Latensi soal pertama mencakup
 pemuatan model dari cache. Angka ini berasal dari smoke set 10 soal.
 
+## Mode recreate (FINA-10)
+
+Mode `recreate` memakai model klasifikasi di
+`artifacts/fina04/classifier.joblib` untuk memilih jalur bridge atau
+comparison. Dekomposer memvalidasi dua subpertanyaan dan mencoba sekali lagi
+jika formatnya keliru. Jika dekomposisi tetap gagal, runner memakai pertanyaan
+asli dengan prosesor baseline dan mencatat `status=fallback` serta alasannya.
+Semua jalur memakai BM25 (`k=5`) dan [reader dengan batas konteks 400 token](docs/READER.md).
+
+Jalankan dari root repo dengan Python 3.12.
+
+```console
+python -m pip install -r requirements.txt -r requirements-classifier.txt
+python -m effichainqa --dataset data/hotpotqa/smoke_input.jsonl --ids data/hotpotqa/smoke_ids.json --mode recreate --output outputs/recreate-smoke-rerun.jsonl
+python eval/scorer.py --gold data/hotpotqa/smoke_gold.jsonl --preds recreate=outputs/recreate-smoke-rerun.jsonl
+```
+
+Pemanggilan pertama mengunduh model sesuai revisi yang dikunci di
+`effichainqa/decomposer_config.json` dan `effichainqa/reader.py`.
+Verifikasi model nyata pada 10 soal smoke, termasuk contoh trace per jalur,
+ada di [bagian FINA-16](#verifikasi-smoke-baseline-vs-recreate-fina-16).
+
+## Verifikasi smoke baseline vs recreate (FINA-16)
+
+Verifikasi ini menjalankan 10 soal smoke HotpotQA yang sama pada kedua mode
+dari CLI terbaru, memeriksa kontrak trace, rute classifier, judul bukti, dan
+alasan fallback, lalu menilai jawaban dengan scorer. Input pipeline hanya
+berisi `id`, `question`, dan `candidates`; gold dibaca oleh checker dan scorer.
+
+Konfigurasi run:
+
+- Kode pipeline: `7ca7839` (FINA-10) di atas `3ce288b` (FINA-9).
+- Decomposer: `Qwen/Qwen2.5-1.5B-Instruct` revisi
+  `989aa7980e4cf806f80c7fef2b1adb7bc71aa306`, prompt bridge/comparison/repair
+  `v1`, greedy, `max_new_tokens=128`.
+- Reader: `google/flan-t5-small` revisi
+  `0fc9ddf78a1e988dac52e2dac162b0ede4fd74ab`, batas konteks 400 token,
+  `max_new_tokens=16`, greedy.
+- Retriever: BM25 dengan `k=5`; kandidat berasal dari soal yang diproses.
+- Lingkungan: CPU, `OMP_NUM_THREADS=4`, Python 3.12.10, PyTorch
+  `2.15.0+cpu`, Transformers `5.24.1`, scikit-learn `1.7.2`.
+
+Perintah reproduksi (dari root repo; pilih nama output baru karena CLI menolak
+menimpa file):
+
+```powershell
+$env:OMP_NUM_THREADS = '4'
+python -m effichainqa --dataset data/hotpotqa/smoke_input.jsonl --ids data/hotpotqa/smoke_ids.json --mode baseline --output outputs/baseline-smoke-rerun-2.jsonl
+python -m effichainqa --dataset data/hotpotqa/smoke_input.jsonl --ids data/hotpotqa/smoke_ids.json --mode recreate --output outputs/recreate-smoke-rerun-2.jsonl
+python scripts/check_smoke_traces.py --baseline outputs/baseline-smoke-rerun-2.jsonl --recreate outputs/recreate-smoke-rerun-2.jsonl
+python eval/scorer.py --gold data/hotpotqa/smoke_gold.jsonl --preds baseline=outputs/baseline-smoke-rerun-2.jsonl recreate=outputs/recreate-smoke-rerun-2.jsonl
+```
+
+Hasil aktual pada 2 Desember 2026 (run recreate 15:43-16:33 waktu lokal):
+
+| Mode | N | EM (%) | F1 (%) | Empty/Failed | Median latency (ms) |
+| --- | --- | --- | --- | --- | --- |
+| baseline | 10 | 30,00 | 30,00 | 0 | 886,22 |
+| recreate | 10 | 30,00 | 30,00 | 0 | 307.193,44 |
+
+Kedua trace berisi 10 ID dalam urutan yang sama. Baseline selesai untuk semua
+10 soal. Recreate menghasilkan 3 trace selesai (1 bridge, 2 comparison) dan
+7 fallback tanpa error. Fallback terjadi karena validator menolak output
+dekomposer: 4 bridge dengan q2 berupa pernyataan, serta 3 comparison yang
+subpertanyaannya menyasar entitas yang sama atau tidak menyebut entitas asli.
+Semua fallback menjawab pertanyaan asli, dan kesepuluh jawaban recreate identik
+dengan baseline. Karena itu EM/F1 recreate sama dengan baseline; angka ini
+menunjukkan fallback mempertahankan jawaban baseline, bukan bahwa dekomposisi
+berhasil pada semua soal.
+Pemeriksaan bukti, jawaban, dan alasan fallback dilakukan oleh
+[`scripts/check_smoke_traces.py`](scripts/check_smoke_traces.py).
+
+Contoh nyata per jalur (trace lengkap di
+[`docs/recreate-examples.json`](docs/recreate-examples.json)):
+
+- Bridge `5a8587dd5542997b5ce40000`: q1 "Who were the Basham brothers that
+  appeared with World Wrestling Entertainment (WWE)?" menghasilkan
+  `Danny Basham`; q2 "Which program did Danny Basham participate in in 2007?"
+  menghasilkan `Raw` (jawaban model; gold `Total Nonstop Action Wrestling`).
+- Comparison `5ae4ebeb55429908b63264bb`: q1 tentang distrik Jiujiang
+  menghasilkan `Nanhai District`, q2 tentang distrik Ruzhou menghasilkan
+  `Yuexiu District`, lalu jawaban akhir `no` (gold `no`).
+
+Trace: [baseline](outputs/fina16-baseline-verified.jsonl),
+[recreate](outputs/fina16-recreate-smoke.jsonl).
+
 ## Decomposer
 
 Adapter `decompose(question, type)` memecah soal bridge atau comparison menjadi

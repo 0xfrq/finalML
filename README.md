@@ -4,15 +4,18 @@ Proyek akhir Machine Learning untuk mereproduksi jalur bridge dan
 comparison pada EffiChainQA dan membandingkannya dengan baseline
 single-pass pada 100 soal HotpotQA dev FullWiki.
 
-[Eksperimen tuning recreate dan uji terpisah](docs/RECREATE_TUNING.md)
+[Repositori FinalML di GitHub](https://github.com/0xfrq/finalML) ·
+[Panduan demo bridge dan comparison](docs/DEMO.md) ·
+[Laporan hasil](docs/REPORT.md)
 
 ## Setup di Windows
 
 Jalankan dari root repo dengan Python 3.12.
 
-```powershell
+```cmd
 py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -c "from effichainqa.contracts import QuestionInput, TraceRecord; print('Contracts OK')"
+.venv\Scripts\activate.bat
+python -m pip install -r requirements.txt -r requirements-classifier.txt
 ```
 
 ## Kontrak dan contoh data
@@ -97,67 +100,38 @@ ada di [bagian FINA-16](#verifikasi-smoke-baseline-vs-recreate-fina-16).
 
 ## Verifikasi smoke baseline vs recreate (FINA-16)
 
-Verifikasi ini menjalankan 10 soal smoke HotpotQA yang sama pada kedua mode
-dari CLI terbaru, memeriksa kontrak trace, rute classifier, judul bukti, dan
-alasan fallback, lalu menilai jawaban dengan scorer. Input pipeline hanya
-berisi `id`, `question`, dan `candidates`; gold dibaca oleh checker dan scorer.
+Kedua mode memakai [10 ID smoke](data/hotpotqa/smoke_ids.json), BM25 (`k=5`),
+dan [FLAN-T5-small dengan batas konteks 400 token](docs/READER.md). Konfigurasi
+recreate saat ini memakai aturan dekomposisi dari PR #19 serta prompt
+bridge/comparison/repair `v2` untuk pertanyaan di luar aturan. Semua soal smoke
+memakai aturan, sehingga run berikut cukup memakai reader dan classifier di CPU.
 
-Konfigurasi run:
+Jalankan dari root repo di CMD setelah setup. Pakai nama output baru pada
+setiap run.
 
-- Kode pipeline: `7ca7839` (FINA-10) di atas `3ce288b` (FINA-9).
-- Decomposer: `Qwen/Qwen2.5-1.5B-Instruct` revisi
-  `989aa7980e4cf806f80c7fef2b1adb7bc71aa306`, prompt bridge/comparison/repair
-  `v1`, greedy, `max_new_tokens=128`.
-- Reader: `google/flan-t5-small` revisi
-  `0fc9ddf78a1e988dac52e2dac162b0ede4fd74ab`, batas konteks 400 token,
-  `max_new_tokens=16`, greedy.
-- Retriever: BM25 dengan `k=5`; kandidat berasal dari soal yang diproses.
-- Lingkungan: CPU, `OMP_NUM_THREADS=4`, Python 3.12.10, PyTorch
-  `2.15.0+cpu`, Transformers `5.24.1`, scikit-learn `1.7.2`.
-
-Perintah reproduksi (dari root repo; pilih nama output baru karena CLI menolak
-menimpa file):
-
-```powershell
-$env:OMP_NUM_THREADS = '4'
-python -m effichainqa --dataset data/hotpotqa/smoke_input.jsonl --ids data/hotpotqa/smoke_ids.json --mode baseline --output outputs/baseline-smoke-rerun-2.jsonl
-python -m effichainqa --dataset data/hotpotqa/smoke_input.jsonl --ids data/hotpotqa/smoke_ids.json --mode recreate --output outputs/recreate-smoke-rerun-2.jsonl
-python scripts/check_smoke_traces.py --baseline outputs/baseline-smoke-rerun-2.jsonl --recreate outputs/recreate-smoke-rerun-2.jsonl
-python eval/scorer.py --gold data/hotpotqa/smoke_gold.jsonl --preds baseline=outputs/baseline-smoke-rerun-2.jsonl recreate=outputs/recreate-smoke-rerun-2.jsonl
+```cmd
+set "OMP_NUM_THREADS=4"
+set "DECOMPOSER_OLLAMA_MODEL="
+python -m effichainqa --dataset data/hotpotqa/smoke_input.jsonl --ids data/hotpotqa/smoke_ids.json --mode baseline --output outputs/baseline-smoke-rerun.jsonl
+python -m effichainqa --dataset data/hotpotqa/smoke_input.jsonl --ids data/hotpotqa/smoke_ids.json --mode recreate --output outputs/recreate-smoke-v2-rerun.jsonl
+python scripts/check_smoke_traces.py --baseline outputs/baseline-smoke-rerun.jsonl --recreate outputs/recreate-smoke-v2-rerun.jsonl
+python eval/scorer.py --gold data/hotpotqa/smoke_gold.jsonl --preds baseline=outputs/baseline-smoke-rerun.jsonl recreate=outputs/recreate-smoke-v2-rerun.jsonl
 ```
 
-Hasil aktual pada 2 Desember 2026 (run recreate 15:43-16:33 waktu lokal):
+| Mode | N | `ok` | `fallback` | `error` | EM | F1 | Empty/Failed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Baseline | 10 | 10 | 0 | 0 | 30% | 30% | 0 |
+| Recreate, konfigurasi v2 | 10 | 10 | 0 | 0 | 20% | 20% | 0 |
 
-| Mode | N | EM (%) | F1 (%) | Empty/Failed | Median latency (ms) |
-| --- | --- | --- | --- | --- | --- |
-| baseline | 10 | 30,00 | 30,00 | 0 | 886,22 |
-| recreate | 10 | 30,00 | 30,00 | 0 | 307.193,44 |
+Latensi bergantung pada perangkat dan pemuatan model. Trace referensi tersedia
+untuk [baseline](outputs/fina16-baseline-verified.jsonl) dan
+[recreate v2](outputs/recreate-tuning-smoke.jsonl). Run historis
+[recreate v1](outputs/fina16-recreate-smoke.jsonl) mencapai EM/F1 30% dengan
+3 `ok` dan 7 `fallback` pada kode `7ca7839`. Rincian kedua versi dan hasil uji
+terpisah 10 ID tersedia di [catatan tuning](docs/RECREATE_TUNING.md).
 
-Kedua trace berisi 10 ID dalam urutan yang sama. Baseline selesai untuk semua
-10 soal. Recreate menghasilkan 3 trace selesai (1 bridge, 2 comparison) dan
-7 fallback tanpa error. Fallback terjadi karena validator menolak output
-dekomposer: 4 bridge dengan q2 berupa pernyataan, serta 3 comparison yang
-subpertanyaannya menyasar entitas yang sama atau tidak menyebut entitas asli.
-Semua fallback menjawab pertanyaan asli, dan kesepuluh jawaban recreate identik
-dengan baseline. Karena itu EM/F1 recreate sama dengan baseline; angka ini
-menunjukkan fallback mempertahankan jawaban baseline, bukan bahwa dekomposisi
-berhasil pada semua soal.
-Pemeriksaan bukti, jawaban, dan alasan fallback dilakukan oleh
-[`scripts/check_smoke_traces.py`](scripts/check_smoke_traces.py).
-
-Contoh nyata per jalur (trace lengkap di
-[`docs/recreate-examples.json`](docs/recreate-examples.json)):
-
-- Bridge `5a8587dd5542997b5ce40000`: q1 "Who were the Basham brothers that
-  appeared with World Wrestling Entertainment (WWE)?" menghasilkan
-  `Danny Basham`; q2 "Which program did Danny Basham participate in in 2007?"
-  menghasilkan `Raw` (jawaban model; gold `Total Nonstop Action Wrestling`).
-- Comparison `5ae4ebeb55429908b63264bb`: q1 tentang distrik Jiujiang
-  menghasilkan `Nanhai District`, q2 tentang distrik Ruzhou menghasilkan
-  `Yuexiu District`, lalu jawaban akhir `no` (gold `no`).
-
-Trace: [baseline](outputs/fina16-baseline-verified.jsonl),
-[recreate](outputs/fina16-recreate-smoke.jsonl).
+Ikuti [panduan demo](docs/DEMO.md) untuk menjalankan ulang atau menampilkan
+satu trace bridge dan satu comparison.
 
 ## Benchmark 100 soal baseline vs recreate (FINA-11)
 
@@ -172,8 +146,11 @@ Benchmark penuh pada 100 soal terkunci (`data/hotpotqa/eval_ids.json`: 80 bridge
 - Trace penuh 100 soal: [`outputs/fina11-baseline-eval.jsonl`](outputs/fina11-baseline-eval.jsonl), [`outputs/fina11-recreate-eval.jsonl`](outputs/fina11-recreate-eval.jsonl)
 - Prediksi per ID: [`outputs/fina11-preds-baseline.jsonl`](outputs/fina11-preds-baseline.jsonl), [`outputs/fina11-preds-recreate.jsonl`](outputs/fina11-preds-recreate.jsonl)
 
-```powershell
-python scripts/run_fina11_benchmark.py --device cuda
+Perintah berikut menghitung ulang metrik dari trace benchmark v1 yang tersimpan.
+Untuk menjalankan kembali pipeline benchmark v1, lihat
+[revisi dan perintah di panduan demo](docs/DEMO.md#paket-akhir).
+
+```cmd
 python eval/scorer.py --gold data/hotpotqa/eval_gold.jsonl --preds baseline=outputs/fina11-baseline-eval.jsonl recreate=outputs/fina11-recreate-eval.jsonl
 ```
 

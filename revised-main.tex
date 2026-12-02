@@ -131,6 +131,9 @@ UNIVERSITAS NEGERI SURABAYA\par}
 \vspace{0.5cm}
 \noindent\textbf{Keywords:} open-domain question answering, multi-hop, EffiChainQA, HotpotQA, small language model, retrieval.
 
+\medskip
+\noindent\textbf{Repositori FinalML:} \url{https://github.com/0xfrq/finalML}
+
 \clearpage
 
 \chapter*{KATA PENGANTAR}
@@ -506,7 +509,9 @@ Scorer & \texttt{eval/scorer.py} & EM, F1, latensi, dan rekap per tipe \\
 \end{tabular}
 \end{table}
 
-Repositori juga memuat dokumentasi teknis untuk setiap modul, skrip pemeriksaan, dan berkas konfigurasi yang mengunci model serta revisi. Model classifier disimpan sebagai artefak joblib, sedangkan model decomposer dan reader diunduh dari Hugging Face pada pemanggilan pertama. Revisi kedua model dikunci agar hasil dapat direproduksi. Agar seluruh angka dan klaim pada Bab IV dapat diaudit secara langsung oleh anggota tim maupun penilai, Tabel \ref{tab:artefak} memetakan setiap artefak eksperimen ke berkas aktual di repositori \texttt{finalML}.
+README di repositori FinalML memuat perintah setup dan rerun. Berkas \texttt{docs/DEMO.md} memuat dua alur demo, daftar ID, dan tautan ke paket akhir. Tabel \ref{tab:artefak} memetakan artefak eksperimen utama ke berkas aktual di repositori.
+
+Model classifier disimpan sebagai artefak joblib. Model decomposer dan reader diunduh dari Hugging Face saat pertama diperlukan, dengan revisi terkunci. Tabel smoke dan benchmark utama di Bab IV menyajikan run historis dengan prompt v1. Konfigurasi v2 menyelesaikan 10 trace multi-hop tanpa fallback atau error pada daftar smoke yang sama, dengan EM dan F1 masing-masing 20\%. Trace v2 dan hasil uji terpisah tersedia pada \texttt{docs/RECREATE\_TUNING.md}.
 
 \begin{table}[htbp]
 \centering

@@ -1,5 +1,7 @@
 # Laporan Hasil dan Analisis Kesalahan — Reproduksi EffiChainQA (FINA-12)
 
+[Repositori FinalML](https://github.com/0xfrq/finalML) · [Panduan demo dan paket akhir](DEMO.md)
+
 Laporan ini menyajikan metodologi, diagram arsitektur, versi model dan konfigurasi data, tabel hasil benchmark utama (`FINA-11`), hasil verifikasi smoke (`FINA-16`), hasil eksperimen retrieval hybrid (`FINA-17`), konteks perbandingan terhadap **Tabel 5** paper asli EffiChainQA ([Roh, Kim, & Bae, 2024](https://doi.org/10.4218/etrij.2023-0355)), serta **bedah empat trace per tahap** (`2 bridge` dan `2 comparison`) dari classifier hingga reader.
 
 Dokumen akademik lengkap dalam format LaTeX tersedia di [`revised-main.tex`](../revised-main.tex), dan seluruh angka pada laporan ini dapat ditelusuri langsung ke berkas konfigurasi, prediksi, trace, dan metrik di repositori `finalML`.
@@ -12,7 +14,7 @@ Dokumen akademik lengkap dalam format LaTeX tersedia di [`revised-main.tex`](../
 - **Hasil Utama (`FINA-11`, RTX 3050 6GB CUDA, $N = 100$, `exact_id_and_order_match = True`):**
   - `baseline` mencapai **EM 27,00%** dan **F1 40,07%** (`0` gagal, median latensi **98,21 ms**).
   - `recreate` mencapai **EM 19,00%** (**$-8,00$ pp**) dan **F1 31,66%** (**$-8,41$ pp**, `1` gagal setelah normalisasi, median latensi **2.881,32 ms** atau **~29,3×** lebih lambat), dengan `60` eksekusi multi-hop penuh (`status="ok"`) dan `40` fallback ke pertanyaan asli (`status="fallback"`).
-- **Verifikasi Smoke (`FINA-16`, CPU, $N = 10$):** Kedua mode mencapai **EM 30,00%** dan **F1 30,00%** (`0` gagal; median latensi `886,22 ms` vs `307.193,44 ms`, dengan `3 ok` dan `7 fallback`).
+- **Verifikasi Smoke (`FINA-16`, CPU, $N = 10$):** Baseline dan recreate v1 mencapai **EM/F1 30,00%/30,00%**. Recreate v1 memiliki `3 ok` dan `7 fallback`. Konfigurasi v2 menyelesaikan `10 ok` dengan **EM/F1 20,00%/20,00%**. Ketiga run menghasilkan jawaban pada seluruh ID. [Hasil tuning dan uji terpisah](RECREATE_TUNING.md)
 - **Eksperimen Retrieval Hybrid Opsional (`FINA-17`, BM25 + MiniLM RRF $k=60$):** Meningkatkan Recall@5 pada `smoke` dari **50,00% -> 70,00%** (`+20,00 pp`) dan pada `eval` 100 soal dari **51,50% -> 54,50%** (`+3,00 pp`), serta menaikkan EM/F1 single-pass `smoke` dari **30,00% -> 40,00%** (`+56,54 ms`). Evaluasi multi-hop penuh 100 soal dicatat sebagai eksperimen lanjutan siap pakai.
 - **Referensi Paper ([Roh et al., 2024, Tabel 5](https://doi.org/10.4218/etrij.2023-0355)):** Paper melaporkan **EM 44,34** (konfigurasi terbaik dengan decomposer ChatGPT, mis. `BERT–ChatGPT–DuoG`) dan **EM 34,28** (konfigurasi tanpa LLM `BERT–ONUS+L–UniG` dengan reader T5 770M) pada 7.405 soal dev dengan korpus ~37 juta paragraf Wikipedia. Perbedaan korpus, kapasitas model, dan ukuran subset membuat angka tidak dibandingkan langsung, namun selisih 10,06 poin di paper asli sejalan dengan temuan kami bahwa kualitas dekomposer dan kapasitas reader menentukan apakah multi-hop membantu atau justru memicu propagasi kesalahan.
 
@@ -51,7 +53,7 @@ flowchart TD
 | Komponen | Model / Algoritma | Revisi / Artefak Terkunci | Parameter Utama | Berkas & Dokumentasi |
 | :--- | :--- | :--- | :--- | :--- |
 | **Classifier (FINA-4)** | TF-IDF + Logistic Regression (`scikit-learn 1.7.2`, `joblib 1.5.2`) | [`classifier.joblib`](../artifacts/fina04/classifier.joblib) (SHA-256 data train `133bbc98...`) | `ngram_range=(1,2)`, `min_df=2`, `sublinear_tf=True`, `solver="liblinear"`, `C=1.0`, `class_weight="balanced"`, `max_iter=1000`, `seed=42` | [`classifier.py`](../effichainqa/classifier.py), [`classifier_config.json`](../artifacts/fina04/classifier_config.json), [`CLASSIFIER.md`](CLASSIFIER.md) |
-| **Decomposer (FINA-15)** | `Qwen/Qwen2.5-1.5B-Instruct` | `989aa7980e4cf806f80c7fef2b1adb7bc71aa306` | Prompt `bridge v1`, `comparison v1`, `repair v1`; greedy (`do_sample=False`), `max_new_tokens=128`, `dtype=auto`, `DECOMPOSER_DEVICE=cuda` saat benchmark | [`decomposer.py`](../effichainqa/decomposer.py), [`decomposer_config.json`](../effichainqa/decomposer_config.json), [`DECOMPOSER.md`](DECOMPOSER.md) |
+| **Decomposer (FINA-15)** | `Qwen/Qwen2.5-1.5B-Instruct` | `989aa7980e4cf806f80c7fef2b1adb7bc71aa306` | Benchmark FINA-11 dan smoke historis memakai prompt `v1`, greedy (`do_sample=False`), `max_new_tokens=128`, `dtype=auto`. Konfigurasi saat ini memakai aturan pertanyaan dan prompt `v2`. | [`decomposer.py`](../effichainqa/decomposer.py), [`decomposer_config.json`](../effichainqa/decomposer_config.json), [`DECOMPOSER.md`](DECOMPOSER.md) |
 | **Retriever Utama (FINA-5)** | `BM25Okapi` | Implementasi lokal deterministik | `k1=1.5`, `b=0.75`, `DEFAULT_TOP_K=5`, deduplikasi `(title, text)`, tie-breaker indeks asli | [`retriever.py`](../effichainqa/retriever.py), [`RETRIEVER.md`](RETRIEVER.md) |
 | **Retriever Hybrid Opsional (FINA-17)** | `BM25Okapi` + `sentence-transformers/all-MiniLM-L6-v2` + RRF | `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`, cache [`embedding_cache.safetensors`](../artifacts/fina17/embedding_cache.safetensors) (`1.092` passage) | 384-dim, `max_embed_tokens=256`, mean pooling + L2 norm, RRF `k=60`, `top_k=5` | [`hybrid_retriever.py`](../effichainqa/hybrid_retriever.py), [`HYBRID.md`](HYBRID.md) |
 | **Reader Bersama (FINA-14)** | `google/flan-t5-small` (77M) | `0fc9ddf78a1e988dac52e2dac162b0ede4fd74ab` | `max_context_tokens=400`, `max_input_tokens=512`, `max_new_tokens=16`, `num_beams=1`, `do_sample=False`, `float32` | [`reader.py`](../effichainqa/reader.py), [`READER.md`](READER.md) |
@@ -99,6 +101,12 @@ Sumber: [`fina16-baseline-verified.jsonl`](../outputs/fina16-baseline-verified.j
 | `recreate` | comparison | 5 | 40,00 | 40,00 | 0 | 290.543,43 |
 
 Pada uji smoke CPU, `recreate` menyelesaikan `3` trace multi-hop penuh (`1 bridge`, `2 comparison`) dan `7` fallback ke pertanyaan asli (`4 bridge` dengan $q_2$ berbentuk pernyataan, `3 comparison` gagal validasi pemisahan entitas). Seluruh 10 jawaban akhir identik dengan baseline, memvalidasi bahwa mekanisme fallback menjaga integritas keluaran.
+
+Tabel di atas mencatat run historis v1. Konfigurasi v2 menghasilkan 10 trace
+multi-hop lengkap tanpa fallback atau error pada ID smoke yang sama. EM/F1
+recreate menjadi 20,00%/20,00%. Perintah rerun v2 ada di [README](../README.md#verifikasi-smoke-baseline-vs-recreate-fina-16).
+Panduan demo memilih dua trace dari run v2 dan menunjukkan subsoal, bukti, hint,
+dan jawaban akhir. [Panduan demo](DEMO.md)
 
 ### 3.2 Benchmark Utama pada 100 Soal Terkunci (`FINA-11`, RTX 3050 CUDA)
 
@@ -258,7 +266,8 @@ Setiap angka dan klaim pada laporan ini terhubung langsung ke berkas berikut di 
 | **Prediksi Benchmark 100 Soal (`FINA-11`)** | [`outputs/fina11-preds-baseline.jsonl`](../outputs/fina11-preds-baseline.jsonl), [`outputs/fina11-preds-recreate.jsonl`](../outputs/fina11-preds-recreate.jsonl) | Prediksi per ID (`_id`, `prediction`, `failed`, `status`, `latency_ms`) untuk evaluasi scorer. |
 | **Trace Lengkap 100 Soal (`FINA-11`)** | [`outputs/fina11-baseline-eval.jsonl`](../outputs/fina11-baseline-eval.jsonl), [`outputs/fina11-recreate-eval.jsonl`](../outputs/fina11-recreate-eval.jsonl) | 100 `TraceRecord` lengkap per mode; sumber bedah 4 trace (Bagian 4) dan audit 100 soal (Bagian 5). |
 | **Tabel Metrik & Diagnostik (`FINA-11`)** | [`docs/fina11-benchmark.json`](fina11-benchmark.json), [`docs/BENCHMARK.md`](BENCHMARK.md), [`scripts/run_fina11_benchmark.py`](../scripts/run_fina11_benchmark.py) | EM 27,00% vs 19,00%, F1 40,07% vs 31,66%, median latensi 98,21 ms vs 2.881,32 ms, `--intersection` $N=99$. |
-| **Trace Verifikasi Smoke (`FINA-16`)** | [`outputs/fina16-baseline-verified.jsonl`](../outputs/fina16-baseline-verified.jsonl), [`outputs/fina16-recreate-smoke.jsonl`](../outputs/fina16-recreate-smoke.jsonl), [`scripts/check_smoke_traces.py`](../scripts/check_smoke_traces.py) | Verifikasi CPU 10 soal (EM/F1 30,00%, median 886,22 ms vs 307.193,44 ms). |
+| **Trace Verifikasi Smoke (`FINA-16`)** | [baseline](../outputs/fina16-baseline-verified.jsonl), [recreate v1](../outputs/fina16-recreate-smoke.jsonl), [recreate v2](../outputs/recreate-tuning-smoke.jsonl), [checker](../scripts/check_smoke_traces.py) | Perbandingan smoke historis dan tuning v2 pada 10 ID yang sama. |
+| **Demo (`FINA-18`)** | [Panduan dan paket akhir](DEMO.md), [daftar ID demo](../fixtures/fina18-demo-ids.json) | Satu bridge dan satu comparison, dengan prosedur rerun dan trace tersimpan. |
 | **Hasil Retrieval Hybrid (`FINA-17`)** | [`docs/hybrid-smoke.json`](hybrid-smoke.json), [`docs/HYBRID.md`](HYBRID.md), [`outputs/fina17-baseline-bm25-smoke.jsonl`](../outputs/fina17-baseline-bm25-smoke.jsonl), [`outputs/fina17-baseline-hybrid-smoke.jsonl`](../outputs/fina17-baseline-hybrid-smoke.jsonl), [`outputs/fina17-multihop-recreate-4ids.jsonl`](../outputs/fina17-multihop-recreate-4ids.jsonl), [`outputs/fina17-multihop-hybrid-4ids.jsonl`](../outputs/fina17-multihop-hybrid-4ids.jsonl), [`scripts/run_hybrid_eval.py`](../scripts/run_hybrid_eval.py) | Recall@5 eval 51,50% -> 54,50%, single-pass smoke EM 30,00% -> 40,00%, cache 1.092 passage (`100%` hit). |
 | **Evaluator Resmi** | [`eval/scorer.py`](../eval/scorer.py) | Perhitungan EM, F1, `Empty/Failed`, dan median latency sesuai normalisasi resmi HotpotQA. |
 

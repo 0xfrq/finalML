@@ -4,14 +4,17 @@
 
 - Model: `Qwen/Qwen2.5-1.5B-Instruct`
 - Revision: `989aa7980e4cf806f80c7fef2b1adb7bc71aa306`
-- Prompt bridge: `v1`
-- Prompt comparison: `v1`
-- Repair prompt: `v1`
+- Prompt bridge: `v2`
+- Prompt comparison: `v2`
+- Repair prompt: `v2`
 - Decoding: greedy (`do_sample: false`), `max_new_tokens: 128`
 - Device default: `cpu`, dtype `auto` (bobot asli bf16, sekitar 3 GB)
 
-Versi tersebut disimpan di `effichainqa/decomposer_config.json`. Prompt ada di
-`effichainqa/prompts/`.
+Versi tersebut disimpan di [`decomposer_config.json`](../effichainqa/decomposer_config.json).
+Aturan berbasis teks dipakai lebih dulu untuk konstruksi yang didukung dan
+hasilnya melewati validator yang sama. Pertanyaan di luar aturan memakai prompt
+v2. Benchmark FINA-11 dan run historis FINA-16 memakai prompt v1.
+Lihat [hasil tuning dan opsi Ollama](RECREATE_TUNING.md).
 
 Model 1.5B dipilih karena Qwen2.5-0.5B-Instruct sering mengganti pertanyaan asli
 tanpa placeholder `{bridge}` atau menyalin entitas dari contoh. Pada CPU 8 GB,

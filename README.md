@@ -157,6 +157,37 @@ Contoh nyata per jalur (trace lengkap di
 Trace: [baseline](outputs/fina16-baseline-verified.jsonl),
 [recreate](outputs/fina16-recreate-smoke.jsonl).
 
+## Benchmark 100 soal baseline vs recreate (FINA-11)
+
+Benchmark penuh pada 100 soal terkunci (`data/hotpotqa/eval_ids.json`: 80 bridge, 20 comparison) dijalankan pada NVIDIA GeForce RTX 3050 6GB (`PyTorch 2.11.0+cu128`, `DECOMPOSER_DEVICE=cuda`) dengan bobot model, revisi, dan decoding greedy identik (`exact_id_and_order_match = True`).
+
+| Mode | N | EM (%) | F1 (%) | Empty/Failed | Median latency (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `baseline` | 100 | 27,00 | 40,07 | 0 | 98,21 |
+| `recreate` | 100 | 19,00 | 31,66 | 1 | 2.881,32 |
+
+- Laporan & diagnostik benchmark: [`docs/BENCHMARK.md`](docs/BENCHMARK.md), [`docs/fina11-benchmark.json`](docs/fina11-benchmark.json)
+- Trace penuh 100 soal: [`outputs/fina11-baseline-eval.jsonl`](outputs/fina11-baseline-eval.jsonl), [`outputs/fina11-recreate-eval.jsonl`](outputs/fina11-recreate-eval.jsonl)
+- Prediksi per ID: [`outputs/fina11-preds-baseline.jsonl`](outputs/fina11-preds-baseline.jsonl), [`outputs/fina11-preds-recreate.jsonl`](outputs/fina11-preds-recreate.jsonl)
+
+```powershell
+python scripts/run_fina11_benchmark.py --device cuda
+python eval/scorer.py --gold data/hotpotqa/eval_gold.jsonl --preds baseline=outputs/fina11-baseline-eval.jsonl recreate=outputs/fina11-recreate-eval.jsonl
+```
+
+## Eksperimen retrieval hybrid (FINA-17)
+
+Opsi retrieval hybrid menggabungkan BM25 dan dense embedding `sentence-transformers/all-MiniLM-L6-v2` (384-dim, cache `safetensors` untuk 1.092 kandidat unik) melalui *reciprocal rank fusion* (`k=60`). Recall@5 meningkat dari **50,00% -> 70,00%** pada smoke (10 soal) dan **51,50% -> 54,50%** pada eval (100 soal), serta menaikkan EM/F1 single-pass smoke dari **30,00% -> 40,00%** (`+56,54 ms`).
+
+- Kode & laporan: [`effichainqa/hybrid_retriever.py`](effichainqa/hybrid_retriever.py), [`docs/HYBRID.md`](docs/HYBRID.md), [`docs/hybrid-smoke.json`](docs/hybrid-smoke.json)
+
+## Laporan hasil dan analisis kesalahan (FINA-12)
+
+Laporan lengkap metode, diagram arsitektur, referensi Tabel 5 paper EffiChainQA (`44,34` dan `34,28` EM), bedah 4 trace per tahap (`2 bridge` & `2 comparison`), serta tabel ketertelusuran artefak tersedia pada:
+
+- Laporan Markdown GitHub: [`docs/REPORT.md`](docs/REPORT.md)
+- Laporan akademik LaTeX: [`revised-main.tex`](revised-main.tex)
+
 ## Decomposer
 
 Adapter `decompose(question, type)` memecah soal bridge atau comparison menjadi

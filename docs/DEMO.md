@@ -88,10 +88,12 @@ masing-masing mode pada dua ID demo.
 | Artefak | Akses |
 | --- | --- |
 | Setup dan perintah rerun | [README](../README.md), [smoke semua 10 ID](../README.md#verifikasi-smoke-baseline-vs-recreate-fina-16) |
+| Workflow end-to-end | [Notebook Jupyter](../FinalML_Workflow.ipynb) untuk verifikasi data, skor, demo, dan inferensi GPU opsional |
 | ID dan data | [ID benchmark 100](../data/hotpotqa/eval_ids.json), [ID smoke 10](../data/hotpotqa/smoke_ids.json), [ID demo 2](../fixtures/fina18-demo-ids.json), [kontrak dan sumber data](../data/hotpotqa/README_DATA.md) |
 | Konfigurasi | [decomposer v2](../effichainqa/decomposer_config.json), [classifier](../artifacts/fina04/classifier_config.json), [reader](READER.md), [retriever](RETRIEVER.md) |
 | Prediksi dan trace benchmark FINA-11 (v1) | [prediksi baseline](../outputs/fina11-preds-baseline.jsonl), [prediksi recreate](../outputs/fina11-preds-recreate.jsonl), [trace baseline](../outputs/fina11-baseline-eval.jsonl), [trace recreate](../outputs/fina11-recreate-eval.jsonl) |
 | Trace FINA-16 dan uji terpisah | [baseline](../outputs/fina16-baseline-verified.jsonl), [recreate v1](../outputs/fina16-recreate-smoke.jsonl), [recreate v2](../outputs/recreate-tuning-smoke.jsonl), [uji terpisah v2](../outputs/recreate-tuning-holdout.jsonl) |
+| Benchmark GPU lanjutan, 100 ID | [Perintah rerun, konfigurasi, trace per ID, pemilihan jawaban, dan metrik](RECREATE_BENCHMARK_TUNING.md) |
 | Metrik dan laporan | [metrik benchmark JSON](fina11-benchmark.json), [metrik smoke dan tuning](RECREATE_TUNING.md), [laporan Markdown](REPORT.md), [sumber laporan LaTeX](../revised-main.tex) |
 
 Benchmark historis 100 soal memakai konfigurasi v1. Jalankan ulang skrip

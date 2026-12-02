@@ -6,7 +6,9 @@ single-pass pada 100 soal HotpotQA dev FullWiki.
 
 [Repositori FinalML di GitHub](https://github.com/0xfrq/finalML) ·
 [Panduan demo bridge dan comparison](docs/DEMO.md) ·
-[Laporan hasil](docs/REPORT.md)
+[Laporan hasil](docs/REPORT.md) ·
+[Benchmark GPU lanjutan dan perintah rerun](docs/RECREATE_BENCHMARK_TUNING.md) ·
+[Notebook workflow end-to-end](FinalML_Workflow.ipynb)
 
 ## Setup di Windows
 
@@ -133,7 +135,7 @@ terpisah 10 ID tersedia di [catatan tuning](docs/RECREATE_TUNING.md).
 Ikuti [panduan demo](docs/DEMO.md) untuk menjalankan ulang atau menampilkan
 satu trace bridge dan satu comparison.
 
-## Benchmark 100 soal baseline vs recreate (FINA-11)
+## Benchmark historis 100 soal baseline vs recreate (FINA-11)
 
 Benchmark penuh pada 100 soal terkunci (`data/hotpotqa/eval_ids.json`: 80 bridge, 20 comparison) dijalankan pada NVIDIA GeForce RTX 3050 6GB (`PyTorch 2.11.0+cu128`, `DECOMPOSER_DEVICE=cuda`) dengan bobot model, revisi, dan decoding greedy identik (`exact_id_and_order_match = True`).
 
@@ -153,6 +155,20 @@ Untuk menjalankan kembali pipeline benchmark v1, lihat
 ```cmd
 python eval/scorer.py --gold data/hotpotqa/eval_gold.jsonl --preds baseline=outputs/fina11-baseline-eval.jsonl recreate=outputs/fina11-recreate-eval.jsonl
 ```
+
+## Benchmark GPU lanjutan pada 100 ID FINA-11
+
+Pada RTX 2050, baseline dan recreate sama-sama memakai Qwen2.5 3B Q4_K_M
+melalui Ollama, BM25 `k=5`, dan kandidat per soal yang sama.
+
+| Mode | EM | F1 | Median (ms) | p95 (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| Baseline GPU | 37,00% | 47,19% | 540,59 | 707,86 |
+| Recreate GPU dengan pemilih jawaban | 35,00% | 45,23% | 2.439,31 | 3.820,26 |
+
+Recreate tertinggal 2,00 poin EM dan 1,96 poin F1 dari baseline sepadan.
+Sebanyak 93 soal menyelesaikan dua hop dan 7 soal memakai fallback. Kode dan
+trace eksperimen dikunci pada commit `6554d1a`. [Perintah CMD dan artefak benchmark GPU](docs/RECREATE_BENCHMARK_TUNING.md)
 
 ## Eksperimen retrieval hybrid (FINA-17)
 

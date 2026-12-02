@@ -100,7 +100,7 @@ class DecomposerConfig:
             prompt_version=dict(prompt_version),
             max_new_tokens=int(data.get("max_new_tokens", 128)),
             do_sample=bool(data.get("do_sample", False)),
-            device=str(data.get("device", "cpu")),
+            device=str(os.getenv("DECOMPOSER_DEVICE", "").strip() or data.get("device", "cpu")),
             dtype=str(data.get("dtype", "auto")),
             repair_prompt_version=repair_version,
         )

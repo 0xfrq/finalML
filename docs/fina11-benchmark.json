@@ -1,0 +1,989 @@
+{
+  "metadata": {
+    "timestamp_utc": "2026-12-02T10:58:33.840558+00:00",
+    "task": "FINA-11",
+    "git": {
+      "commit": "42a59976ba74b19227ed1bea72dcbdf44c954099",
+      "short_commit": "42a5997",
+      "branch": "main",
+      "dirty": true
+    },
+    "hardware": {
+      "platform": "Windows-11-10.0.26300-SP0",
+      "machine": "AMD64",
+      "processor": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+      "cpu_count": 16,
+      "python_version": "3.13.17",
+      "cuda_available": true,
+      "cuda_version": "12.8",
+      "gpu_name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+      "gpu_vram_mb": 6143.5
+    },
+    "packages": {
+      "torch": "2.11.0+cu128",
+      "transformers": "5.24.1",
+      "scikit_learn": "1.7.2",
+      "joblib": "1.5.2"
+    },
+    "configs": {
+      "retriever": {
+        "algorithm": "BM25Okapi",
+        "top_k": 5,
+        "k1": 1.5,
+        "b": 0.75
+      },
+      "reader": {
+        "model_name": "google/flan-t5-small",
+        "model_revision": "0fc9ddf78a1e988dac52e2dac162b0ede4fd74ab",
+        "max_context_tokens": 400,
+        "max_input_tokens": 512,
+        "max_new_tokens": 16,
+        "num_beams": 1,
+        "do_sample": false,
+        "device": "cuda",
+        "torch_version": "2.11.0+cu128",
+        "transformers_version": "5.24.1"
+      },
+      "decomposer": {
+        "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+        "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+        "prompt_version": {
+          "bridge": "v1",
+          "comparison": "v1"
+        },
+        "repair_prompt_version": "v1",
+        "max_new_tokens": 128,
+        "do_sample": false,
+        "device": "cuda",
+        "dtype": "auto"
+      },
+      "classifier": "artifacts/fina04/classifier.joblib"
+    },
+    "timings": {
+      "classifier_plus_reader_load_ms": 4360.64,
+      "decomposer_load_ms": 197625.77,
+      "baseline_wall_s": 11.07,
+      "recreate_wall_s": 341.22
+    },
+    "artifacts": {
+      "baseline_trace": "outputs/fina11-baseline-eval.jsonl",
+      "recreate_trace": "outputs/fina11-recreate-eval.jsonl",
+      "baseline_preds": "outputs/fina11-preds-baseline.jsonl",
+      "recreate_preds": "outputs/fina11-preds-recreate.jsonl"
+    }
+  },
+  "id_verification": {
+    "locked_ids_file": "data/hotpotqa/eval_ids.json",
+    "locked_total": 100,
+    "baseline_completed": 100,
+    "recreate_completed": 100,
+    "common_evaluated_count": 100,
+    "non_failed_intersection_count": 99,
+    "exact_id_and_order_match": true,
+    "is_partial": false
+  },
+  "metrics": {
+    "baseline": {
+      "overall": {
+        "n": 100,
+        "em": 27.0,
+        "f1": 40.07,
+        "failed": 0,
+        "median_latency_ms": 98.21
+      },
+      "bridge": {
+        "n": 80,
+        "em": 21.25,
+        "f1": 36.96,
+        "failed": 0,
+        "median_latency_ms": 98.21
+      },
+      "comparison": {
+        "n": 20,
+        "em": 50.0,
+        "f1": 52.5,
+        "failed": 0,
+        "median_latency_ms": 99.19
+      }
+    },
+    "recreate": {
+      "overall": {
+        "n": 100,
+        "em": 19.0,
+        "f1": 31.66,
+        "failed": 1,
+        "median_latency_ms": 2881.32
+      },
+      "bridge": {
+        "n": 80,
+        "em": 12.5,
+        "f1": 27.08,
+        "failed": 1,
+        "median_latency_ms": 2808.35
+      },
+      "comparison": {
+        "n": 20,
+        "em": 45.0,
+        "f1": 50.0,
+        "failed": 0,
+        "median_latency_ms": 3236.87
+      }
+    }
+  },
+  "delta_recreate_vs_baseline": {
+    "overall": {
+      "delta_em": -8.0,
+      "delta_f1": -8.41,
+      "delta_failed": 1,
+      "delta_median_latency_ms": 2783.11
+    },
+    "bridge": {
+      "delta_em": -8.75,
+      "delta_f1": -9.88,
+      "delta_failed": 1,
+      "delta_median_latency_ms": 2710.14
+    },
+    "comparison": {
+      "delta_em": -5.0,
+      "delta_f1": -2.5,
+      "delta_failed": 0,
+      "delta_median_latency_ms": 3137.68
+    }
+  },
+  "intersection_metrics": {
+    "baseline": {
+      "overall": {
+        "n": 99,
+        "em": 26.26,
+        "f1": 39.46,
+        "failed": 0,
+        "median_latency_ms": 98.14
+      },
+      "bridge": {
+        "n": 79,
+        "em": 20.25,
+        "f1": 36.16,
+        "failed": 0,
+        "median_latency_ms": 98.14
+      },
+      "comparison": {
+        "n": 20,
+        "em": 50.0,
+        "f1": 52.5,
+        "failed": 0,
+        "median_latency_ms": 99.19
+      }
+    },
+    "recreate": {
+      "overall": {
+        "n": 99,
+        "em": 19.19,
+        "f1": 31.98,
+        "failed": 0,
+        "median_latency_ms": 2912.85
+      },
+      "bridge": {
+        "n": 79,
+        "em": 12.66,
+        "f1": 27.42,
+        "failed": 0,
+        "median_latency_ms": 2813.24
+      },
+      "comparison": {
+        "n": 20,
+        "em": 45.0,
+        "f1": 50.0,
+        "failed": 0,
+        "median_latency_ms": 3236.87
+      }
+    }
+  },
+  "diagnostics": {
+    "classifier_accuracy": {
+      "overall": {
+        "correct": 93,
+        "total": 100,
+        "accuracy_pct": 93.0
+      },
+      "bridge": {
+        "correct": 76,
+        "total": 80,
+        "accuracy_pct": 95.0
+      },
+      "comparison": {
+        "correct": 17,
+        "total": 20,
+        "accuracy_pct": 85.0
+      }
+    },
+    "recreate_status_by_gold_type": {
+      "overall": {
+        "ok": 60,
+        "fallback": 40
+      },
+      "bridge": {
+        "ok": 49,
+        "fallback": 31
+      },
+      "comparison": {
+        "ok": 11,
+        "fallback": 9
+      }
+    },
+    "fallback_reason_categories": {
+      "bridge_q2_not_wh": 27,
+      "comparison_same_entity": 6,
+      "bridge_placeholder_error": 6,
+      "comparison_missing_entity": 1
+    },
+    "per_id_change_summary": {
+      "identical_answer": 68,
+      "improved": 3,
+      "changed_same_score": 15,
+      "regressed": 14
+    },
+    "changed_cases": [
+      {
+        "id": "5adc393f5542996e685252e7",
+        "change": "improved",
+        "gold_type": "comparison",
+        "predicted_type": "comparison",
+        "question": "What occupations are shared by Maher Sabry and Til Schweiger?",
+        "gold_answer": "director, and producer",
+        "baseline_answer": "screenwriter",
+        "recreate_answer": "theatre director, playwright, film director, producer and screenwriter, poet",
+        "baseline_em": 0.0,
+        "recreate_em": 0.0,
+        "baseline_f1": 0.0,
+        "recreate_f1": 0.5,
+        "recreate_status": "ok",
+        "subquestions": [
+          "What occupations does Maher Sabry have?",
+          "What occupations does Til Schweiger have?"
+        ],
+        "subanswers": [
+          "theatre director, playwright, film director, producer and screenwriter, poet",
+          "actor and director"
+        ],
+        "reason": null
+      },
+      {
+        "id": "5a769b115542993569682c51",
+        "change": "changed_same_score",
+        "gold_type": "bridge",
+        "predicted_type": "bridge",
+        "question": "What American bluegrass singer performed the song Restless with The New Nashville Cats?",
+        "gold_answer": "Mark O'Connor",
+        "baseline_answer": "Carl Perkins",
+        "recreate_answer": "Mac Wiseman",
+        "baseline_em": 0.0,
+        "recreate_em": 0.0,
+        "baseline_f1": 0.0,
+        "recreate_f1": 0.0,
+        "recreate_status": "ok",
+        "subquestions": [
+          "Who performed the song \"Restless\" by The New Nashville Cats?",
+          "Carl Perkins: What American bluegrass singer performed the song?"
+        ],
+        "subanswers": [
+          "Carl Perkins"
+        ],
+        "reason": null
+      },
+      {
+        "id": "5ab8111c5542991d3222382b",
+        "change": "changed_same_score",
+        "gold_type": "bridge",
+        "predicted_type": "bridge",
+        "question": "Bridget Cromwell is the eldest daughter of an English military and political leader and later Lord Protector of what commonwealths?",
+        "gold_answer": "England, Scotland, and Ireland",
+        "baseline_answer": "Commonwealth of England, Scotland and Ireland",
+        "recreate_answer": "England and Wales, Ireland and Scotland",
+        "baseline_em": 0.0,
+        "recreate_em": 0.0,
+        "baseline_f1": 0.8,
+        "recreate_f1": 0.8,
+        "recreate_status": "ok",
+        "subquestions": [
+          "Who is Bridget Cromwell's father?",
+          "What commonwealths did Oliver Cromwell's father rule over?"
+        ],
+        "subanswers": [
+          "Oliver Cromwell"
+        ],
+        "reason": null
+      },
+      {
+        "id": "5a7345ed5542992359bc32ce",
+        "change": "changed_same_score",
+        "gold_type": "comparison",
+        "predicted_type": "comparison",
+        "question": "Which field of studies did Semyon Aranovich Gershgorin and Anatoly Maltsev work in?",
+        "gold_answer": "He was a mathematician",
+        "baseline_answer": "Girl studies",
+        "recreate_answer": "interdisciplinary",
+        "baseline_em": 0.0,
+        "recreate_em": 0.0,
+        "baseline_f1": 0.0,
+        "recreate_f1": 0.0,
+        "recreate_status": "ok",
+        "subquestions": [
+          "Which field of study did Semyon Aranovich Gershgorin work in?",
+          "Which field of study did Anatoly Maltsev work in?"
+        ],
+        "subanswers": [
+          "Girl studies",
+          "interdisciplinary"
+        ],
+        "reason": null
+      },
+      {
+        "id": "5a7dff595542997cc2c474eb",
+        "change": "regressed",
+        "gold_type": "bridge",
+        "predicted_type": "bridge",
+        "question": "Who was the husband of Kalanipauahi's niece?",
+        "gold_answer": "Charles Reed Bishop",
+        "baseline_answer": "Charles L. Webster",
+        "recreate_answer": "Margaret Harris",
+        "baseline_em": 0.0,
+        "recreate_em": 0.0,
+        "baseline_f1": 0.3333,
+        "recreate_f1": 0.0,
+        "recreate_status": "ok",
+        "subquestions": [
+          "Who was Kalanipauahi's niece?",
+          "Bernice Pauahi Bishop was married to whom?"
+        ],
+        "subanswers": [
+          "Bernice Pauahi Bishop"
+        ],
+        "reason": null
+      },
+      {
+        "id": "5a7d3f895542995f4f402248",
+        "change": "regressed",
+        "gold_type": "bridge",
+        "predicted_type": "bridge",
+        "question": "Pandora- The World of Avatar includes a ride that allows guest to take flight on what animal?",
+        "gold_answer": "mountain Banshee",
+        "baseline_answer": "a mountain Banshee",
+        "recreate_answer": "a mountain",
+        "baseline_em": 1.0,
+        "recreate_em": 0.0,
+        "baseline_f1": 1.0,
+        "recreate_f1": 0.6667,
+        "recreate_status": "ok",
+        "subquestions": [
+          "What animal does the ride allow guests to fly on in Pandora?",
+          "Banshee: What animal can you fly on?"
+        ],
+        "subanswers": [
+          "Banshee"
+        ],
+        "reason": null
+      },
+      {
+        "id": "5adc1ae5554299438c868d5c",
+        "change": "changed_same_score",
+        "gold_type": "bridge",
+        "predicted_type": "bridge",
+        "question": "Hate Them is the ninth album by a band likened to who?",
+        "gold_answer": "Motörhead",
+        "baseline_answer": "Snuff",
+        "recreate_answer": "Jeremy Camp",
+        "baseline_em": 0.0,
+        "recreate_em": 0.0,
+        "baseline_f1": 0.0,
+        "recreate_f1": 0.0,
+        "recreate_status": "ok",
+        "subquestions": [
+          "Who is the band that is compared to Hate Them?",
+          "Darkthrone, which is compared to Hate Them, is?"
+        ],
+        "subanswers": [
+          "Darkthrone"
+        ],
+        "reason": null
+      },
+      {
+        "id": "5a85e24a5542994775f6067f",
+        "change": "regressed",
+        "gold_type": "comparison",
+        "predicted_type": "comparison",
+        "question": "Are Hoodoo Gurus and Pierre Bouvier of the same nationality?",
+        "gold_answer": "no",
+        "baseline_answer": "no",
+        "recreate_answer": "yes",
+        "baseline_em": 1.0,
+        "recreate_em": 0.0,
+        "baseline_f1": 1.0,
+        "recreate_f1": 0.0,
+        "recreate_status": "ok",
+        "subquestions": [
+          "What is the nationality of Hoodoo Gurus?",
+          "What is the nationality of Pierre Bouvier?"
+        ],
+        "subanswers": [
+          "Australian",
+          "Australian"
+        ],
+        "reason": null
+      },
+      {
+        "id": "5adfa8d0554299025d62a32c",
+        "change": "regressed",
+        "gold_type": "bridge",
+        "predicted_type": "bridge",
+        "question": "How many times have the team that won the 11th DFB-Pokal won the national championship ?",
+        "gold_answer": "five times,",
+        "baseline_answer": "three times",
+        "recreate_answer": "31",
+        "baseline_em": 0.0,
+        "recreate_em": 0.0,
+        "baseline_f1": 0.5,
+        "recreate_f1": 0.0,
+        "recreate_status": "ok",
+        "subquestions": [
+          "How many times has the team won the national championship?",
+          "What is 31's number of national championships?"
+        ],
+        "subanswers": [
+          "31"
+        ],
+        "reason": null
+      },
+      {
+        "id": "5ac0b1835542992a796ded65",
+        "change": "regressed",
+        "gold_type": "bridge",
+        "predicted_type": "bridge",
+        "question": "Bordan Tkachuk was the former CEO of which company, which provides IT products?",
+        "gold_answer": "Viglen",
+        "baseline_answer": "Viglen",
+        "recreate_answer": "Sulgrave Partners LLC",
+        "baseline_em": 1.0,
+        "recreate_em": 0.0,
+        "baseline_f1": 1.0,
+        "recreate_f1": 0.0,
+        "recreate_status": "ok",
+        "subquestions": [
+          "Who was Bordan Tkachuk's previous employer?",
+          "What company did Sulgrave Partners LLC provide IT products for?"
+        ],
+        "subanswers": [
+          "Sulgrave Partners LLC"
+        ],
+        "reason": null
+      },
+      {
+        "id": "5a80afcf554299485f5986b9",
+        "change": "improved",
+        "gold_type": "bridge",
+        "predicted_type": "bridge",
+        "question": "Who else beside the  American university administrator and politician from the state of Oklahoma was part of the  Boren-McCurdy proposals?",
+        "gold_answer": "David McCurdy",
+        "baseline_answer": "Harry Clifton \"Curley\" Byrd",
+        "recreate_answer": "David Boren",
+        "baseline_em": 0.0,
+        "recreate_em": 0.0,
+        "baseline_f1": 0.0,
+        "recreate_f1": 0.5,
+        "recreate_status": "ok",
+        "subquestions": [
+          "Who were other participants besides the American university administrator and politician from the state of Oklahoma in the Boren-McCurdy proposals?",
+          "Eugene Anthony Bleymaier was also involved in the Boren-McCurdy proposals, but who else besides the American university administrator and politician from the state of Oklahoma?"
+        ],
+        "subanswers": [
+          "Eugene Anthony Bleymaier"
+        ],
+        "reason": null
+      },
+      {
+        "id": "5a8b98665542995d1e6f1413",
+        "change": "regressed",
+        "gold_type": "bridge",
+        "predicted_type": "bridge",
+        "question": "What is name of one of the primary holders of Schottenstein Stores Corp which was born in 1954?",
+        "gold_answer": "Jay Schottenstein",
+        "baseline_answer": "Jay Schottenstein",
+        "recreate_answer": "Zayre",
+        "baseline_em": 1.0,
+        "recreate_em": 0.0,
+        "baseline_f1": 1.0,
+        "recreate_f1": 0.0,
+        "recreate_status": "ok",
+        "subquestions": [
+          "Which company was founded by someone who was born in 1954?",
+          "What is the name of Zayre?"
+        ],
+        "subanswers": [
+          "Zayre"
+        ],
+        "reason": null
+      },
+      {
+        "id": "5abce2fc5542993a06baf994",
+        "change": "changed_same_score",
+        "gold_type": "bridge",
+        "predicted_type": "bridge",
+        "question": "The board member of Goldman Sachs also founded a company with a man who co-founded what? ",
+        "gold_answer": "McKinsey's offices",
+        "baseline_answer": "GS Bank USA",
+        "recreate_answer": "Hennessey Capital LLC",
+        "baseline_em": 0.0,
+        "recreate_em": 0.0,
+        "baseline_f1": 0.0,
+        "recreate_f1": 0.0,
+        "recreate_status": "ok",
+        "subquestions": [
+          "Who co-founded what did the man who founded Goldman Sachs also do?",
+          "Hennessey Capital LLC co-founded what?"
+        ],
+        "subanswers": [
+          "Hennessey Capital LLC"
+        ],
+        "reason": null
+      },
+      {
+        "id": "5ae707a25542991bbc9761a7",
+        "change": "changed_same_score",
+        "gold_type": "bridge",
+        "predicted_type": "bridge",
+        "question": "How many Grands Prix wins did the Formula One driver from Brazil that holds the record for the most races contested score?",
+        "gold_answer": "11",
+        "baseline_answer": "3",
+        "recreate_answer": "91",
+        "baseline_em": 0.0,
+        "recreate_em": 0.0,
+        "baseline_f1": 0.0,
+        "recreate_f1": 0.0,
+        "recreate_status": "ok",
+        "subquestions": [
+          "Who is the Formula One driver from Brazil that holds the record for the most races contested?",
+          "Michael Schumacher has how many Grands Prix wins?"
+        ],
+        "subanswers": [
+          "Michael Schumacher"
+        ],
+        "reason": null
+      },
+      {
+        "id": "5abce1fa5542993a06baf993",
+        "change": "regressed",
+        "gold_type": "bridge",
+        "predicted_type": "bridge",
+        "question": "What nationality was the lover of Lord Alfred Douglas ? ",
+        "gold_answer": "Irish",
+        "baseline_answer": "Irish",
+        "recreate_answer": "British",
+        "baseline_em": 1.0,
+        "recreate_em": 0.0,
+        "baseline_f1": 1.0,
+        "recreate_f1": 0.0,
+        "recreate_status": "ok",
+        "subquestions": [
+          "Who was the lover of Lord Alfred Douglas?",
+          "What nationality was Bosie?"
+        ],
+        "subanswers": [
+          "Bosie"
+        ],
+        "reason": null
+      },
+      {
+        "id": "5ae077735542993d6555eb6d",
+        "change": "regressed",
+        "gold_type": "bridge",
+        "predicted_type": "bridge",
+        "question": "What type of sprite did Milada Šubrtová portray in Antonín Dvořák's reknowned opera?",
+        "gold_answer": "water sprite",
+        "baseline_answer": "a water sprite",
+        "recreate_answer": "=>",
+        "baseline_em": 1.0,
+        "recreate_em": 0.0,
+        "baseline_f1": 1.0,
+        "recreate_f1": 0.0,
+        "recreate_status": "ok",
+        "subquestions": [
+          "What role did Milada Šubrtová play in Antonín Dvořák's opera?",
+          "What a libretto by Jaroslav Vrchlick portrayed in Antonín Dvořák's reknowned opera?"
+        ],
+        "subanswers": [
+          "a libretto by Jaroslav Vrchlick"
+        ],
+        "reason": null
+      },
+      {
+        "id": "5a83870f554299123d8c2149",
+        "change": "improved",
+        "gold_type": "bridge",
+        "predicted_type": "bridge",
+        "question": "What party was the man who largely repealed the Black Act a member of?",
+        "gold_answer": "Conservative Party",
+        "baseline_answer": "Whig",
+        "recreate_answer": "Labour Party",
+        "baseline_em": 0.0,
+        "recreate_em": 0.0,
+        "baseline_f1": 0.0,
+        "recreate_f1": 0.5,
+        "recreate_status": "ok",
+        "subquestions": [
+          "Who were the members of the party that largely repealed the Black Act?",
+          "What party did two groups of poachers belong to?"
+        ],
+        "subanswers": [
+          "two groups of poachers"
+        ],
+        "reason": null
+      },
+      {
+        "id": "5ac3e01d5542997ea680c969",
+        "change": "changed_same_score",
+        "gold_type": "bridge",
+        "predicted_type": "bridge",
+        "question": "Dianne Hiles is the current Australian Greens candidate for which 1968 federal proclamation? ",
+        "gold_answer": "Division of Sydney",
+        "baseline_answer": "Federal Division of Sydney",
+        "recreate_answer": "the federal Division of Sydney",
+        "baseline_em": 0.0,
+        "recreate_em": 0.0,
+        "baseline_f1": 0.8571,
+        "recreate_f1": 0.8571,
+        "recreate_status": "ok",
+        "subquestions": [
+          "Who is the current Australian Greens candidate for the 1968 federal proclamation?",
+          "What is Dianne's position?"
+        ],
+        "subanswers": [
+          "Dianne"
+        ],
+        "reason": null
+      },
+      {
+        "id": "5ae763aa5542995703ce8c09",
+        "change": "regressed",
+        "gold_type": "bridge",
+        "predicted_type": "bridge",
+        "question": "Who voices Chef Mung Daal in the American animated television series created by C. H. Greenblatt?",
+        "gold_answer": "William Dwight Schultz",
+        "baseline_answer": "William Dwight Schultz",
+        "recreate_answer": "Isaac Hayes",
+        "baseline_em": 1.0,
+        "recreate_em": 0.0,
+        "baseline_f1": 1.0,
+        "recreate_f1": 0.0,
+        "recreate_status": "ok",
+        "subquestions": [
+          "Who voices Chef Mung Daal in the American animated television series?",
+          "What character does Isaac Hayes voice?"
+        ],
+        "subanswers": [
+          "Isaac Hayes"
+        ],
+        "reason": null
+      },
+      {
+        "id": "5abfa18f5542990832d3a176",
+        "change": "regressed",
+        "gold_type": "bridge",
+        "predicted_type": "bridge",
+        "question": "The mother of  Megan Phelps-Roper is best known as the former spokesperson of a church located in what city?",
+        "gold_answer": "Topeka",
+        "baseline_answer": "Topeka, Kansas",
+        "recreate_answer": "York",
+        "baseline_em": 0.0,
+        "recreate_em": 0.0,
+        "baseline_f1": 0.6667,
+        "recreate_f1": 0.0,
+        "recreate_status": "ok",
+        "subquestions": [
+          "Who is the mother of Megan Phelps-Roper?",
+          "What city is Shirley Phelps-Roper located in?"
+        ],
+        "subanswers": [
+          "Shirley Phelps-Roper"
+        ],
+        "reason": null
+      },
+      {
+        "id": "5a8fa89c55429918e830d29f",
+        "change": "regressed",
+        "gold_type": "bridge",
+        "predicted_type": "bridge",
+        "question": "Where did the military engagements that Captain Lewis Cunningham Broadus served during take place?",
+        "gold_answer": "Mexico-United States border region",
+        "baseline_answer": "along the Afghanistan-Pakistan border",
+        "recreate_answer": "southern Iraq",
+        "baseline_em": 0.0,
+        "recreate_em": 0.0,
+        "baseline_f1": 0.2857,
+        "recreate_f1": 0.0,
+        "recreate_status": "ok",
+        "subquestions": [
+          "Where were the military engagements that Captain Lewis Cunningham Broadus served during?",
+          "What southern Iraq is this?"
+        ],
+        "subanswers": [
+          "southern Iraq"
+        ],
+        "reason": null
+      },
+      {
+        "id": "5ae69fa755429908198fa66c",
+        "change": "changed_same_score",
+        "gold_type": "bridge",
+        "predicted_type": "bridge",
+        "question": "Jeff Bhasker won a Grammy Award for a song that was the fourth single from what studio album?",
+        "gold_answer": "My Beautiful Dark Twisted Fantasy",
+        "baseline_answer": "4",
+        "recreate_answer": "Girl on Fire",
+        "baseline_em": 0.0,
+        "recreate_em": 0.0,
+        "baseline_f1": 0.0,
+        "recreate_f1": 0.0,
+        "recreate_status": "ok",
+        "subquestions": [
+          "Which studio album did Jeff Bhasker win a Grammy Award for a song from?",
+          "What album does Girl on Fire represent?"
+        ],
+        "subanswers": [
+          "Girl on Fire"
+        ],
+        "reason": null
+      },
+      {
+        "id": "5a808b57554299485f598651",
+        "change": "regressed",
+        "gold_type": "bridge",
+        "predicted_type": "comparison",
+        "question": "Ithihasa and the Indian music composer of  \"Chronic Bachelor\", \"Udayananu Tharam\", \"Naran\", \"Puthiya Mukham,\" \"Urumi\", \"Grandmaster\" and \"Bhaskar the Rascal\" are known in what type of films/cinema?",
+        "gold_answer": "Malayalam",
+        "baseline_answer": "Malayalam cinema",
+        "recreate_answer": "Grandmaster",
+        "baseline_em": 0.0,
+        "recreate_em": 0.0,
+        "baseline_f1": 0.6667,
+        "recreate_f1": 0.0,
+        "recreate_status": "ok",
+        "subquestions": [
+          "What type of films is Ithihasa known for?",
+          "What type of films is Udayananu Tharam known for?"
+        ],
+        "subanswers": [
+          "Malayalam films",
+          "Malayalam film"
+        ],
+        "reason": null
+      },
+      {
+        "id": "5abce9ca554299114383a193",
+        "change": "changed_same_score",
+        "gold_type": "bridge",
+        "predicted_type": "bridge",
+        "question": "What was Terry Owen's son's profession after retiring from football?",
+        "gold_answer": "racehorse breeder and owner",
+        "baseline_answer": "law",
+        "recreate_answer": "coach",
+        "baseline_em": 0.0,
+        "recreate_em": 0.0,
+        "baseline_f1": 0.0,
+        "recreate_f1": 0.0,
+        "recreate_status": "ok",
+        "subquestions": [
+          "Who is Terry Owen's son?",
+          "What profession does Alfred George Beech Owen hold?"
+        ],
+        "subanswers": [
+          "Alfred George Beech Owen"
+        ],
+        "reason": null
+      },
+      {
+        "id": "5ac3dfee554299204fd21eab",
+        "change": "regressed",
+        "gold_type": "bridge",
+        "predicted_type": "bridge",
+        "question": "The man known as the voice of \"Elgar\" voices the English character in what Manga inspired by Keitaro Arima?",
+        "gold_answer": "Love Hina",
+        "baseline_answer": "Love Hina",
+        "recreate_answer": "Yji Ueda",
+        "baseline_em": 1.0,
+        "recreate_em": 0.0,
+        "baseline_f1": 1.0,
+        "recreate_f1": 0.0,
+        "recreate_status": "ok",
+        "subquestions": [
+          "Who voices the English character in the manga inspired by Keitaro Arima?",
+          "What manga does Derek Stephen Prince inspire?"
+        ],
+        "subanswers": [
+          "Derek Stephen Prince"
+        ],
+        "reason": null
+      },
+      {
+        "id": "5ab1e97f554299340b525427",
+        "change": "changed_same_score",
+        "gold_type": "bridge",
+        "predicted_type": "bridge",
+        "question": "What is the length of an episode for the show that Jose María del Río is a narrorator in? ",
+        "gold_answer": "seven-minute episodes.",
+        "baseline_answer": "170 km",
+        "recreate_answer": "=> Pocoyo",
+        "baseline_em": 0.0,
+        "recreate_em": 0.0,
+        "baseline_f1": 0.0,
+        "recreate_f1": 0.0,
+        "recreate_status": "ok",
+        "subquestions": [
+          "Which show does José María del Río narrate?",
+          "What is the duration of an episode for Pocoyo?"
+        ],
+        "subanswers": [
+          "Pocoyo"
+        ],
+        "reason": null
+      },
+      {
+        "id": "5a8701b3554299211dda2b9a",
+        "change": "changed_same_score",
+        "gold_type": "bridge",
+        "predicted_type": "bridge",
+        "question": "Werner Christie served under the politician who was also Director-General of what other organization?",
+        "gold_answer": "World Health Organization",
+        "baseline_answer": "Bruay Mining Company",
+        "recreate_answer": "Indian Medical Service",
+        "baseline_em": 0.0,
+        "recreate_em": 0.0,
+        "baseline_f1": 0.0,
+        "recreate_f1": 0.0,
+        "recreate_status": "ok",
+        "subquestions": [
+          "Who was the director-general of?",
+          "What other organization did the Bruay Mining Company direct?"
+        ],
+        "subanswers": [
+          "the Bruay Mining Company"
+        ],
+        "reason": null
+      },
+      {
+        "id": "5a8a5bd355429970aeb702b9",
+        "change": "changed_same_score",
+        "gold_type": "bridge",
+        "predicted_type": "bridge",
+        "question": "Falling Stars is a role-playing game published by the company based out of what country?",
+        "gold_answer": "Lithuania",
+        "baseline_answer": "North America",
+        "recreate_answer": "United States",
+        "baseline_em": 0.0,
+        "recreate_em": 0.0,
+        "baseline_f1": 0.0,
+        "recreate_f1": 0.0,
+        "recreate_status": "ok",
+        "subquestions": [
+          "Which company publishes the role-playing game \"Falling Stars\"?",
+          "What country is White Wolf from?"
+        ],
+        "subanswers": [
+          "White Wolf"
+        ],
+        "reason": null
+      },
+      {
+        "id": "5ab3cecd5542992ade7c6eae",
+        "change": "regressed",
+        "gold_type": "bridge",
+        "predicted_type": "comparison",
+        "question": "How do the Peter Laufer books Forbidden Creatures and No Animals Were Harmed differ in their focus on animals?",
+        "gold_answer": "his own opinions changed",
+        "baseline_answer": "The book explores the lives of those that either own exotic animals or have been",
+        "recreate_answer": "(4).",
+        "baseline_em": 0.0,
+        "recreate_em": 0.0,
+        "baseline_f1": 0.1176,
+        "recreate_f1": 0.0,
+        "recreate_status": "ok",
+        "subquestions": [
+          "How does Forbidden Creatures focus on animals?",
+          "How does No Animals Were Harmed focus on animals?"
+        ],
+        "subanswers": [
+          "(4).",
+          "a policy forbidding the artificial feeding of wildlife (wild or fera"
+        ],
+        "reason": null
+      },
+      {
+        "id": "5ab201765542993be8fa98a4",
+        "change": "changed_same_score",
+        "gold_type": "bridge",
+        "predicted_type": "bridge",
+        "question": "Hobart Paving is a single by a band formed in which year ?",
+        "gold_answer": "1990",
+        "baseline_answer": "1982",
+        "recreate_answer": "1985",
+        "baseline_em": 0.0,
+        "recreate_em": 0.0,
+        "baseline_f1": 0.0,
+        "recreate_f1": 0.0,
+        "recreate_status": "ok",
+        "subquestions": [
+          "When was Hobart Paving released?",
+          "What year did May 1993 release this song?"
+        ],
+        "subanswers": [
+          "May 1993"
+        ],
+        "reason": null
+      },
+      {
+        "id": "5ab7b0775542992aa3b8c83e",
+        "change": "changed_same_score",
+        "gold_type": "bridge",
+        "predicted_type": "bridge",
+        "question": "SS Ionic was built by the industrial company based in what city?",
+        "gold_answer": "Belfast, Northern Ireland",
+        "baseline_answer": "Harstad",
+        "recreate_answer": "Harrisburg",
+        "baseline_em": 0.0,
+        "recreate_em": 0.0,
+        "baseline_f1": 0.0,
+        "recreate_f1": 0.0,
+        "recreate_status": "ok",
+        "subquestions": [
+          "Which city does the industrial company that built SS Ionic have its headquarters in?",
+          "What city is Harrisburg located in?"
+        ],
+        "subanswers": [
+          "Harrisburg"
+        ],
+        "reason": null
+      },
+      {
+        "id": "5abdf1fe55429976d4830a31",
+        "change": "changed_same_score",
+        "gold_type": "bridge",
+        "predicted_type": "bridge",
+        "question": "Peter Dhao created a websiteto reflect worldwide views. What was the slogan of the site he created ?",
+        "gold_answer": "media for the 65.8 million",
+        "baseline_answer": "Haywain with Cruise Missiles",
+        "recreate_answer": "a website to reflect worldwide views",
+        "baseline_em": 0.0,
+        "recreate_em": 0.0,
+        "baseline_f1": 0.0,
+        "recreate_f1": 0.0,
+        "recreate_status": "ok",
+        "subquestions": [
+          "Who created the website that reflected worldwide views?",
+          "What was the slogan of the Peter Burke?"
+        ],
+        "subanswers": [
+          "Peter Burke"
+        ],
+        "reason": null
+      }
+    ]
+  }
+}

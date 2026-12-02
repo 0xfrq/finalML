@@ -50,8 +50,8 @@
   {0pt}
   {\fontsize{12}{18}\selectfont}
 \titlespacing*{\chapter}{0pt}{0pt}{20pt}
-\titleformat{\section}{\fontsize{12}{18}\selectfont}{\textbf{\thesection}}{0.8em}{}
-\titleformat{\subsection}{\fontsize{12}{18}\selectfont}{\textbf{\thesubsection}}{0.8em}{}
+\titleformat{\section}{\fontsize{12}{18}\selectfont\bfseries}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\fontsize{12}{18}\selectfont\bfseries}{\thesubsection}{0.8em}{}
 
 \pagestyle{fancy}
 \fancyhf{}
@@ -71,37 +71,32 @@
 {\bfseries LAPORAN TUGAS AKHIR\\[0.2cm]
 MATA KULIAH MACHINE LEARNING\par}
 
-\vspace{0.9cm}
-\includegraphics[width=3.5cm]{images/unesa.png}\par
-\vspace{0.9cm}
-
 {\bfseries REPRODUKSI EFFICHAINQA UNTUK OPEN-DOMAIN\\[0.15cm]
 QUESTION ANSWERING: PERBANDINGAN PIPELINE\\[0.15cm]
 MULTI-HOP DAN BASELINE SINGLE-PASS\\[0.15cm]
 PADA DATASET HOTPOTQA\par}
 
-\vspace{0.7cm}
-{\itshape Disusun untuk memenuhi tugas akhir Mata Kuliah Machine Learning\par}
 \vspace{0.9cm}
+\IfFileExists{images/unesa.png}{%
+  \includegraphics[width=3.5cm]{images/unesa.png}\par
+}{\vspace*{3.5cm}}
 
+\vspace{0.9cm}
 {\bfseries Disusun oleh:\par}
 \vspace{0.35cm}
 \begin{tabular}{@{}cll@{}}
-\toprule
 No. & \multicolumn{1}{c}{Nama} & \multicolumn{1}{c}{NIM} \\
-\midrule
 1. & Muhammad Fariq Faqih & 24051204084 \\
 2. & Mu'adz Abdulloh & 24051204080 \\
 3. & Soaloon Benedictus Yogi & 24051204078 \\
-\bottomrule
 \end{tabular}
 
-\vspace{0.9cm}
-{Dosen Pengampu:\par}
-\vspace{0.15cm}
-{\bfseries ....................................................\par}
-
 \vfill
+\vspace{0.9cm}
+{\bfseries Dosen Pengampu:\par}
+\vspace{0.15cm}
+{\bfseries Dr. Ir. Ricky Eka Putra, S.Kom., M.Kom.\par}
+\vspace{1.1cm}
 {\bfseries PROGRAM STUDI TEKNIK INFORMATIKA\par
 FAKULTAS TEKNIK\par
 UNIVERSITAS NEGERI SURABAYA\par}
@@ -117,22 +112,24 @@ UNIVERSITAS NEGERI SURABAYA\par}
 \noindent Muhammad Fariq Faqih, Mu'adz Abdulloh, Soaloon Benedictus Yogi. \textbf{Reproduksi EffiChainQA untuk Open-Domain Question Answering: Perbandingan Pipeline Multi-Hop dan Baseline Single-Pass pada Dataset HotpotQA}. Laporan Tugas Akhir Mata Kuliah Machine Learning, Program Studi Teknik Informatika, Fakultas Teknik, Universitas Negeri Surabaya, 2026.
 
 \vspace{0.6cm}
-\noindent Penelitian ini mereproduksi secara konseptual alur EffiChainQA yang diusulkan Roh, Kim, dan Bae (2024) untuk menjawab pertanyaan open-domain yang membutuhkan penalaran multi-hop. Sistem yang dibangun terdiri atas classifier tipe pertanyaan, dekomposer pertanyaan, jalur RecomposeNet untuk tipe bridge dan comparison, retriever BM25, serta reader FLAN-T5-small. Pengembangan dan uji smoke dijalankan pada CPU, sedangkan benchmark utama pada 100 soal HotpotQA dev FullWiki (menggunakan kandidat passage resmi per soal) dijalankan pada GPU laptop terbatas (NVIDIA GeForce RTX 3050 6GB) dengan bobot model dan parameter decoding greedy yang identik. Sebagai pembanding, dibangun baseline single-pass yang melakukan pencarian dan pembacaan langsung dari pertanyaan asli dengan retriever, reader, nilai top-$k$, dan anggaran konteks yang sama. Evaluasi menggunakan Exact Match (EM) dan token F1, dilengkapi latensi serta jumlah prediksi kosong atau gagal. Pada uji smoke sepuluh soal di CPU, baseline dan recreate sama-sama mencapai EM dan F1 sebesar 30,00\% dengan median latensi masing-masing 886,22 ms dan 307.193,44 ms. Pada benchmark utama 100 soal terkunci di GPU RTX 3050, baseline memperoleh EM 27,00\% dan F1 40,07\% (0 gagal, median latensi 98,21 ms), sedangkan recreate memperoleh EM 19,00\% ($-8{,}00$ poin persentase) dan F1 31,66\% ($-8{,}41$ poin persentase, 1 prediksi kosong setelah normalisasi, median latensi 2.881,32 ms) dengan 60 eksekusi multi-hop penuh dan 40 fallback ke pertanyaan asli. Eksperimen opsional retrieval hybrid (BM25 dan MiniLM melalui reciprocal rank fusion) meningkatkan Recall@5 pada 100 soal evaluasi dari 51,50\% menjadi 54,50\% serta menaikkan EM single-pass smoke menjadi 40,00\%, sementara evaluasi hybrid multi-hop penuh 100 soal dicatat sebagai pengembangan lanjutan. Perbedaan utama terhadap paper terletak pada penggunaan indeks kandidat resmi serta penggantian Contriever, EviQA/FiD, dan ONUS+L dengan BM25, FLAN-T5-small, dan Qwen2.5-1.5B-Instruct; karena itu, hasil tidak dibandingkan langsung dengan angka paper, tetapi memberikan bukti terkontrol mengenai pengaruh dekomposisi multi-hop terhadap akurasi, latensi, dan propagasi kesalahan.
+\noindent Penelitian ini mereproduksi alur EffiChainQA untuk pertanyaan multi-hop pada HotpotQA dev FullWiki. Pipeline \textit{recreate} menggunakan classifier TF-IDF dan regresi logistik, dekomposer pertanyaan, serta RecomposeNet. Kedua mode memakai kandidat passage per soal, BM25 top-5, dan reader FLAN-T5-small dengan batas konteks 400 token. Baseline single-pass melakukan satu pencarian dan pembacaan dari pertanyaan asli. Pada benchmark FINA-11 (100 soal, GPU RTX 3050 6 GB), baseline mencapai Exact Match (EM) 27,00\% dan F1 40,07\% dengan median latensi 98,21 ms. Recreate dengan Qwen2.5-1.5B-Instruct dan prompt v1 mencapai EM 19,00\% dan F1 31,66\% dengan median 2.881,32 ms. Sebanyak 40 fallback mengembalikan jawaban baseline. Eksperimen tuning menambahkan aturan dekomposisi dan prompt v2. Pada 10 soal smoke yang dipakai untuk tuning, jumlah jalur multi-hop yang selesai naik dari 3 menjadi 10, sedangkan EM dan F1 turun dari 30,00\% menjadi 20,00\%. Pada 10 soal terpisah dari smoke, versi tuning menyelesaikan seluruh jalur dan mencapai EM 20,00\% serta F1 28,00\%. Retrieval hybrid BM25--MiniLM menaikkan Recall@5 judul bukti dari 51,50\% menjadi 54,50\% pada 100 soal evaluasi dan menaikkan EM serta F1 single-pass pada smoke dari 30,00\% menjadi 40,00\%. Hasil QA versi tuning dan hybrid multi-hop tersedia dalam pengujian berskala kecil.
 
 \vspace{0.5cm}
 \noindent\textbf{Kata kunci:} open-domain question answering, multi-hop, EffiChainQA, HotpotQA, small language model, retrieval.
+
+\medskip
+\noindent\textbf{Repositori FinalML:} \url{https://github.com/0xfrq/finalML}
+
+\noindent\textbf{Panduan demo dan paket akhir:} \href{https://github.com/0xfrq/finalML/blob/main/docs/DEMO.md}{\texttt{docs/DEMO.md}}
 
 \clearpage
 
 \chapter*{ABSTRACT}
 \addcontentsline{toc}{chapter}{ABSTRACT}
-\noindent This report presents a conceptual reproduction of EffiChainQA, proposed by Roh, Kim, and Bae (2024), for open-domain question answering that requires multi-hop reasoning. The implemented system consists of a question-type classifier, a question decomposer, RecomposeNet paths for bridge and comparison questions, a BM25 retriever, and a FLAN-T5-small reader. Development and smoke verification were run on CPU, while the main 100-question HotpotQA dev FullWiki benchmark (using the official candidate passages per question) was executed on a consumer laptop GPU (NVIDIA GeForce RTX 3050 6GB) with identical small models and greedy decoding parameters. A single-pass baseline that retrieves and reads directly from the original question, with the same retriever, reader, top-$k$, and context budget, serves as the comparison. Evaluation uses Exact Match (EM) and token F1, together with latency and the number of empty or failed predictions. On the ten-question CPU smoke set, both baseline and recreate achieved 30.00\% EM and 30.00\% F1 (median latency 886.22 ms vs 307,193.44 ms). On the locked 100-question GPU benchmark, the baseline reached 27.00\% EM and 40.07\% F1 (0 failed, median latency 98.21 ms), whereas recreate obtained 19.00\% EM ($-8.00$ pp) and 31.66\% F1 ($-8.41$ pp, 1 empty answer after normalization, median latency 2,881.32 ms), completing 60 full multi-hop traces and 40 fallbacks to the original question. An optional hybrid retrieval experiment (BM25 plus MiniLM via reciprocal rank fusion) improved Recall@5 on the 100-question evaluation split from 51.50\% to 54.50\% and raised single-pass smoke EM to 40.00\%, while full 100-question multi-hop hybrid evaluation remains future work. The main differences from the paper are the use of official candidate passages rather than a full Wikipedia index, and the replacement of Contriever, EviQA/FiD, and ONUS+L with BM25, FLAN-T5-small, and Qwen2.5-1.5B-Instruct. Although not directly comparable to the original paper's absolute scores, these controlled results quantify how zero-shot multi-hop decomposition affects answer quality, latency cost, and error propagation.
+\noindent This study reproduces the EffiChainQA workflow for multi-hop questions on HotpotQA dev FullWiki. The \textit{recreate} pipeline uses a TF-IDF logistic regression classifier, a question decomposer, and RecomposeNet. Both modes use per-question candidate passages, top-five BM25 retrieval, and a FLAN-T5-small reader with a 400-token context budget. The single-pass baseline retrieves and reads once using the original question. On the 100-question FINA-11 benchmark on an RTX 3050 6 GB laptop GPU, baseline reached 27.00\% Exact Match (EM) and 40.07\% F1 with a median latency of 98.21 ms. Recreate with Qwen2.5-1.5B-Instruct and v1 prompts reached 19.00\% EM and 31.66\% F1 with a median of 2,881.32 ms. All 40 fallbacks returned the baseline answer. A tuning experiment added decomposition rules and v2 prompts. On the 10 smoke questions used for tuning, completed multi-hop routes increased from 3 to 10, while EM and F1 dropped from 30.00\% to 20.00\%. On 10 questions separate from the smoke set, tuned recreate completed every route and scored 20.00\% EM and 28.00\% F1. Hybrid BM25--MiniLM retrieval raised supporting-title Recall@5 from 51.50\% to 54.50\% on the 100 evaluation questions, and increased single-pass smoke EM and F1 from 30.00\% to 40.00\%. QA results for tuned recreate and hybrid multi-hop come from small-scale evaluations.
 
 \vspace{0.5cm}
 \noindent\textbf{Keywords:} open-domain question answering, multi-hop, EffiChainQA, HotpotQA, small language model, retrieval.
-
-\medskip
-\noindent\textbf{Repositori FinalML:} \url{https://github.com/0xfrq/finalML}
 
 \clearpage
 
@@ -171,11 +168,11 @@ Model bahasa besar telah menunjukkan kemampuan generatif yang kuat pada berbagai
 
 Roh, Kim, dan Bae (2024) mengusulkan EffiChainQA sebagai alternatif yang berorientasi pada efisiensi komputasi \cite{roh2024}. Sistem ini membagi proses penalaran menjadi tiga modul, yaitu \textit{reasoning-type classifier}, \textit{question decomposer}, dan \textit{RecomposeNet}. Classifier menentukan apakah pertanyaan termasuk tipe bridge atau comparison. Decomposer memecah pertanyaan kompleks menjadi dua subpertanyaan. RecomposeNet kemudian mengatur proses pencarian bukti dan pembacaan dokumen sesuai tipe pertanyaan, lalu menyusun jawaban akhir. Dengan pembagian tugas tersebut, model utama yang digunakan dapat berukuran jauh lebih kecil daripada model generatif serba guna.
 
-Paper EffiChainQA melaporkan Exact Match (EM) sebesar 44,34 untuk konfigurasi terbaik pada data development HotpotQA. Angka tersebut diperoleh ketika ChatGPT digunakan sebagai dekomposer. Konfigurasi yang tidak menggunakan LLM, yaitu BERT--ONUS+L--UniG, memperoleh 34,28 EM \cite{roh2024}. Perbedaan 10,06 poin tersebut menunjukkan bahwa kualitas dekomposisi memegang peranan penting, sekaligus menjadi dasar untuk bersikap kritis terhadap klaim bahwa sistem telah sepenuhnya terbebas dari ketergantungan pada model besar.
+Paper EffiChainQA melaporkan Exact Match (EM) sebesar 44,34 untuk konfigurasi BERT--ChatGPT--DuoG pada data development HotpotQA dan 34,28 untuk BERT--ONUS+L--UniG \cite{roh2024}. Kedua konfigurasi menggunakan dekomposer dan susunan reader yang berbeda.
 
 Reproduksi paper tersebut tidak dapat dilakukan secara identik dalam lingkungan tugas kuliah yang terbatas. Paper menggunakan dump Wikipedia Desember 2021 yang menghasilkan sekitar 37 juta paragraf, retriever Contriever--ATLAS--NQ, reader EviQA dan FiD, serta decomposer ONUS+L yang dilatih dengan data sintetis dari ChatGPT. Menyediakan seluruh komponen tersebut membutuhkan sumber daya komputasi, penyimpanan, dan waktu yang jauh melampaui kapasitas sprint tugas. Oleh karena itu, diperlukan reproduksi konseptual yang mempertahankan gagasan utama alur, tetapi mengganti komponen dengan model kecil yang dapat dijalankan pada CPU.
 
-Laporan ini menyajikan implementasi tersebut. Tim membangun classifier berbasis TF-IDF dan regresi logistik, decomposer berbasis Qwen2.5-1.5B-Instruct, retriever BM25, dan reader FLAN-T5-small. Seluruh mode menggunakan kandidat passage resmi yang disediakan HotpotQA untuk setiap soal, nilai top-$k$ yang sama, dan batas konteks reader yang sama. Dengan pengaturan tersebut, perbandingan antara baseline single-pass dan pipeline recreate dapat dilakukan secara lebih terkontrol, meskipun cakupan pencariannya tidak seluas paper asli. Laporan ini mendokumentasikan rekayasa perangkat lunak, verifikasi fungsional pada smoke set, hasil benchmark utama 100 soal antara baseline dan recreate, eksperimen awal retrieval hybrid, serta analisis kesalahan per tahap.
+Implementasi awal memakai classifier TF-IDF dan regresi logistik, dekomposer Qwen2.5-1.5B-Instruct, BM25, dan FLAN-T5-small. Benchmark utama membandingkan baseline single-pass dengan recreate pada 100 soal menggunakan daftar kandidat, top-$k$, dan batas konteks reader yang sama. Eksperimen lanjutan menguji retrieval hybrid dan menilai apakah tuning dekomposer dapat meningkatkan jumlah soal yang menyelesaikan jalur multi-hop.
 
 \section{Rumusan Masalah}
 Berdasarkan latar belakang di atas, rumusan masalah laporan ini adalah sebagai berikut.
@@ -208,11 +205,12 @@ Agar pembahasan tetap terarah, penelitian ini dibatasi pada hal-hal berikut.
   \item Setiap soal menggunakan kandidat passage resmi yang disediakan dataset, bukan indeks Wikipedia penuh. Perbedaan cakupan pencarian ini dicatat sebagai keterbatasan dan dibahas pada Bab IV.
   \item Model yang digunakan adalah TF-IDF dengan regresi logistik untuk classifier, Qwen2.5-1.5B-Instruct untuk decomposer, BM25Okapi untuk retriever, dan FLAN-T5-small untuk reader. Reader tidak dilatih ulang.
   \item Sistem hanya menangani tipe bridge dan comparison dalam bahasa Inggris. Metrik utama adalah Exact Match dan token F1; latensi dilaporkan sebagai metrik pendukung.
-  \item Benchmark utama 100 soal telah diselesaikan untuk mode baseline dan recreate menggunakan akselerasi GPU laptop (NVIDIA GeForce RTX 3050 6GB) dengan bobot model, prompt, dan decoding greedy yang identik dengan verifikasi CPU. Sementara itu, eksperimen opsional retrieval hybrid dievaluasi pada Recall@5 (smoke 10 soal dan eval 100 soal) serta uji QA pada smoke set; evaluasi hybrid multi-hop penuh 100 soal dicatat sebagai pengembangan lanjutan.
+  \item Benchmark utama membandingkan baseline dan recreate sebelum tuning pada 100 soal dengan GPU laptop NVIDIA GeForce RTX 3050 6 GB. Evaluasi hybrid mencakup Recall@5 pada 10 soal smoke dan 100 soal eval, QA single-pass pada 10 soal smoke, serta QA multi-hop dengan dekomposisi tetap pada empat soal smoke.
+  \item Evaluasi tuning dekomposer mencakup 10 soal smoke yang dipakai selama pengembangan dan 10 soal uji yang terpisah dari smoke. Soal uji tersebut berasal dari himpunan eval 100 soal.
 \end{enumerate}
 
 \section{Sistematika Penulisan}
-Laporan ini disusun dalam lima bab. Bab I memaparkan latar belakang, rumusan masalah, tujuan, manfaat, dan batasan. Bab II membahas landasan teori mengenai ODQA, HotpotQA, EffiChainQA, model bahasa kecil, retrieval, reader, dan metrik evaluasi. Bab III menjelaskan metodologi, arsitektur sistem, data, prosedur eksperimen, dan lingkungan implementasi. Bab IV menyajikan hasil implementasi, verifikasi fungsional, hasil smoke test dan benchmark 100 soal, eksperimen retrieval hybrid, pembahasan, analisis kesalahan, dan keterbatasan. Bab V berisi kesimpulan dan saran. Daftar pustaka dan lampiran ditempatkan pada bagian akhir.
+Laporan ini disusun dalam lima bab. Bab I memaparkan latar belakang, rumusan masalah, tujuan, manfaat, dan batasan. Bab II membahas landasan teori mengenai ODQA, HotpotQA, EffiChainQA, model bahasa kecil, retrieval, reader, dan metrik evaluasi. Bab III menjelaskan metodologi, arsitektur sistem, data, prosedur eksperimen, dan lingkungan implementasi. Bab IV menyajikan verifikasi smoke, benchmark 100 soal, tuning dekomposer, eksperimen retrieval hybrid, analisis kesalahan, dan keterbatasan. Bab V berisi kesimpulan dan saran. Daftar pustaka dan lampiran ditempatkan pada bagian akhir.
 \chapter{TINJAUAN PUSTAKA}
 
 \section{Open-Domain Question Answering dan Penalaran Multi-Hop}
@@ -223,7 +221,7 @@ Pertanyaan multi-hop menambah kompleksitas karena jawaban tidak dapat diperoleh 
 \section{Dataset HotpotQA}
 HotpotQA merupakan dataset question answering yang dibangun dari artikel Wikipedia dan dirancang untuk mendorong penalaran multi-hop \cite{hotpotqa}. Setiap soal dilengkapi jawaban gold, tipe penalaran, serta \textit{supporting facts} yang menunjukkan kalimat pendukung pada dokumen sumber. Dataset menyediakan konfigurasi \textit{distractor} dan \textit{fullwiki}. Pada konfigurasi fullwiki, sistem harus mencari sendiri passage yang relevan dari seluruh koleksi Wikipedia, sehingga tugas menjadi lebih menantang.
 
-Paper EffiChainQA melaporkan pembagian data HotpotQA yang digunakan, yaitu 90.447 soal training dan 7.405 soal development, dengan komposisi sekitar 80,6\% bridge dan 19,4\% comparison \cite{roh2024}. Pada penelitian ini, subset development digunakan untuk evaluasi. Data training hanya dipakai untuk melatih classifier tipe pertanyaan. Jawaban gold, tipe gold, dan supporting facts tidak digunakan oleh pipeline saat inferensi; ketiganya hanya dipakai oleh scorer pada tahap evaluasi.
+Paper EffiChainQA melaporkan pembagian data HotpotQA yang digunakan, yaitu 90.447 soal training dan 7.405 soal development, dengan komposisi sekitar 80,6\% bridge dan 19,4\% comparison \cite{roh2024}. Pada penelitian ini, subset development digunakan untuk evaluasi dan data training dipakai untuk melatih classifier tipe pertanyaan. Input pipeline per soal berisi ID, pertanyaan, dan kandidat passage. Jawaban dan tipe gold digunakan untuk penilaian, sedangkan judul \textit{supporting facts} digunakan untuk Recall@5 dan analisis trace.
 
 \section{EffiChainQA}
 \subsection{Gambaran Umum}
@@ -267,7 +265,7 @@ EffiChainQA konfigurasi terbaik & Reader 770M, decomposer ChatGPT & 44,34 \\
 \end{tabular}
 \end{table}
 
-Selisih antara konfigurasi terbaik dan ReFeed+CoT hanya 0,14 poin EM. Tanpa uji signifikansi dan pengukuran variasi antar-run, selisih sekecil itu belum cukup untuk menyatakan keunggulan yang meyakinkan. Sebaliknya, selisih 10,06 poin antara konfigurasi ChatGPT dan konfigurasi tanpa LLM menunjukkan bahwa kualitas dekomposisi masih menjadi faktor dominan.
+Konfigurasi terbaik memperoleh 0,14 poin EM di atas ReFeed+CoT. Selisih 10,06 poin antara dua konfigurasi EffiChainQA mencakup perubahan dekomposer dan susunan reader.
 
 \section{Small Language Model dan Efisiensi Komputasi}
 \textit{Small language model} (SLM) merujuk pada model bahasa dengan jumlah parameter jauh lebih sedikit daripada LLM serba guna, misalnya dalam rentang puluhan juta hingga beberapa miliar parameter. Ukuran yang lebih kecil memungkinkan inferensi pada CPU atau GPU dengan memori terbatas, mengurangi latensi, dan menurunkan biaya operasional. Namun, kapasitas pengetahuan parametrik dan kemampuan penalaran model juga menurun. Strategi yang umum adalah mengombinasikan SLM dengan retrieval eksternal dan dekomposisi tugas agar beban penalaran tidak sepenuhnya ditanggung oleh model.
@@ -351,7 +349,7 @@ Sistem yang dibangun menerima satu soal berisi pertanyaan dan daftar kandidat pa
 Baseline single-pass menggunakan jalur yang lebih sederhana, yaitu pertanyaan asli langsung dicari dengan retriever yang sama, lalu passage teratas diberikan kepada reader. Baseline tidak menjalankan classifier, decomposer, maupun penggabungan bukti dari beberapa hop. Dengan demikian, perbedaan kinerja antara baseline dan recreate dapat diatribusikan pada tambahan proses klasifikasi, dekomposisi, dan RecomposeNet, dengan catatan bahwa kedua mode tetap berbagi retriever, reader, top-$k$, dan batas konteks.
 
 \section{Data dan Pembagian}
-Data yang digunakan adalah soal HotpotQA dev FullWiki beserta kandidat passage resmi. Sebanyak 100 soal dipilih secara acak dengan seed 42, terdiri atas 80 bridge dan 20 comparison, mengikuti distribusi dataset. Sepuluh soal tambahan dipisahkan untuk smoke test, lima bridge dan lima comparison. Himpunan eval, smoke, dan train saling lepas. Data training classifier berisi 90.447 soal dengan 72.991 bridge dan 17.456 comparison. Ringkasan pembagian data disajikan pada Tabel \ref{tab:data}.
+Data yang digunakan adalah soal HotpotQA dev FullWiki beserta kandidat passage dari field \texttt{context}. Skrip \texttt{scripts/prepare\_hotpotqa.py} memisahkan soal dev menurut tipe, mengurutkannya berdasarkan ID, lalu mengacak setiap kelompok dengan seed 42. Eval mengambil 80 soal bridge dan 20 comparison. Smoke mengambil lima soal berikutnya dari tiap kelompok. Urutan akhir kedua himpunan disimpan di berkas ID masing-masing. Himpunan eval, smoke, dan train saling lepas. Data training classifier berisi 90.447 soal dengan 72.991 bridge dan 17.456 comparison. Ringkasan pembagian data disajikan pada Tabel \ref{tab:data}.
 
 \begin{table}[htbp]
 \centering
@@ -368,7 +366,7 @@ Smoke test & 5 & 5 & 10 \\
 \end{tabular}
 \end{table}
 
-Setiap soal menyediakan sepuluh kandidat passage resmi, kecuali beberapa soal yang memiliki kandidat lebih sedikit. Kandidat tersebut berasal dari field \texttt{context} pada dataset HotpotQA. Setiap kandidat memuat judul, teks, dan skor awal kosong yang akan diisi oleh retriever. Pendekatan ini berbeda dari paper yang mencari pada indeks Wikipedia penuh. Konsekuensinya, tugas retrieval menjadi lebih mudah karena ruang pencarian sudah dipersempit, tetapi hasil tidak dapat dibandingkan langsung dengan angka paper.
+Seluruh soal smoke dan 99 soal eval memiliki sepuluh kandidat, sedangkan satu soal eval memiliki tiga kandidat. Setiap kandidat memuat judul, teks, dan skor awal kosong yang akan diisi oleh retriever. Daftar kandidat eval memuat 114 dari 200 judul bukti gold jika dihitung per soal, dan kedua judul tersedia pada 27 dari 100 soal. Cakupan kandidat tersebut membatasi bukti yang dapat ditemukan oleh setiap retriever dalam eksperimen ini.
 
 \section{Kontrak Modul dan Trace}
 Agar setiap komponen dapat diuji dan diganti secara independen, tim menetapkan kontrak fungsi dan struktur data pada awal pengerjaan. Kontrak utama meliputi \texttt{QuestionInput}, \texttt{Passage}, \texttt{Hint}, \texttt{RetrievalStep}, dan \texttt{TraceRecord}. Fungsi classifier, decomposer, retriever, dan reader memiliki tanda tangan yang seragam sehingga dapat disuntikkan ke runner tanpa mengubah kode pemanggil.
@@ -383,11 +381,13 @@ Model dilatih pada 90.447 soal dengan seed 42. Artefak model disimpan dalam form
 Pendekatan ini berbeda dari paper yang menggunakan BERT fine-tuned. TF-IDF dan regresi logistik dipilih karena ringan, cepat, deterministik, dan tidak memerlukan GPU. Kelemahannya, model tidak menangkap konteks sintaksis sedalam BERT. Kinerja classifier karena itu diuji secara terpisah pada smoke set sebelum diintegrasikan ke pipeline.
 
 \section{Decomposer dan Validasi}
-Decomposer menggunakan Qwen2.5-1.5B-Instruct dengan revisi yang dikunci pada konfigurasi \cite{qwen2024}. Prompt disusun dalam dua versi, yaitu prompt bridge dan prompt comparison. Prompt bridge meminta satu subpertanyaan penghubung dan satu subpertanyaan akhir yang memuat penanda \texttt{\{bridge\}}. Prompt comparison meminta dua subpertanyaan independen, masing-masing untuk satu entitas, tanpa penanda \texttt{\{bridge\}}.
+Pada FINA-16 dan FINA-11, dekomposer menggunakan Qwen2.5-1.5B-Instruct dengan revisi terkunci dan prompt v1 \cite{qwen2024}. Model ini digunakan tanpa fine-tuning khusus HotpotQA. Setiap prompt v1 memuat satu contoh dekomposisi. Prompt bridge meminta subpertanyaan penghubung dan subpertanyaan akhir dengan penanda \texttt{\{bridge\}}. Prompt comparison meminta dua subpertanyaan independen, masing-masing untuk satu entitas.
 
-Decoding dilakukan secara greedy dengan \texttt{max\_new\_tokens=128} dan \texttt{do\_sample=false}. Pada CPU, satu pemanggilan membutuhkan sekitar 30--50 detik setelah model dimuat (bahkan mencapai sekitar 307 detik per soal pada uji smoke bila memicu percobaan perbaikan). Untuk menyelesaikan benchmark 100 soal dalam batas waktu yang realistis tanpa mengubah bobot, prompt, maupun decoding greedy, modul decomposer juga mendukung pengalihan perangkat melalui variabel lingkungan \texttt{DECOMPOSER\_DEVICE=cuda} sehingga inferensi berjalan pada GPU laptop RTX 3050 dengan median latensi sekitar 2,9 detik per soal. Biaya pemanggilan decomposer ini tetap menjadi pertimbangan penting karena pipeline recreate memanggil decomposer untuk setiap soal, berbeda dari baseline yang tidak memerlukannya.
+Decoding dilakukan secara greedy dengan \texttt{max\_new\_tokens=128} dan \texttt{do\_sample=false}. Dekomposer dijalankan pada CPU untuk FINA-16 dan pada CUDA untuk FINA-11 melalui \texttt{DECOMPOSER\_DEVICE=cuda}. Kedua eksperimen menggunakan revisi model serta prompt bridge, comparison, dan repair yang sama (v1). Latensi yang tercatat dalam trace mengukur seluruh proses per soal, termasuk dekomposisi dan percobaan perbaikan jika dipicu.
 
-Keluaran decomposer tidak langsung dipercaya. Validator memeriksa jumlah subpertanyaan, keberadaan kata tanya, penggunaan penanda \texttt{\{bridge\}} tepat satu kali pada jalur bridge, serta keterkaitan entitas pada jalur comparison. Jika keluaran tidak valid, sistem menjalankan satu percobaan perbaikan dengan repair prompt yang memuat keluaran sebelumnya dan alasan kegagalan. Jika percobaan kedua tetap gagal, sistem mencatat status \texttt{fallback}, menggunakan pertanyaan asli, dan melanjutkan dengan jalur baseline. Fallback ini penting agar satu kegagalan dekomposisi tidak menghentikan seluruh proses.
+Validator memeriksa jumlah subpertanyaan, keberadaan kata tanya, penggunaan penanda \texttt{\{bridge\}} tepat satu kali pada jalur bridge, serta keterkaitan entitas pada jalur comparison. Keluaran model yang gagal validasi memicu satu percobaan perbaikan. Jika perbaikan juga gagal, pipeline mencatat \texttt{fallback} dan menjawab pertanyaan asli melalui jalur single-pass.
+
+Versi tuning yang digabung dalam commit \texttt{fb96e31} mencoba aturan berbasis bentuk pertanyaan terlebih dahulu. Aturan membentuk subpertanyaan dari entitas dan atribut dalam pertanyaan asli, kemudian validator memeriksa hasilnya. Jika tidak ada hasil aturan yang valid, dekomposer memakai model dengan prompt bridge, comparison, dan repair v2. Generator bawaannya tetap Qwen2.5-1.5B-Instruct. Variabel \texttt{DECOMPOSER\_OLLAMA\_MODEL} memungkinkan penggunaan model lain melalui Ollama. Eksperimen uji terpisah memakai Qwen2.5 3B terkuantisasi melalui opsi tersebut.
 
 \section{RecomposeNet Jalur Bridge}
 Jalur bridge menjalankan dua hop berurutan. Pada hop pertama, subpertanyaan $q_1$ dicari dengan BM25 dan dibaca oleh reader untuk menghasilkan jawaban perantara $a_1$. Jika $a_1$ kosong atau gagal, jalur beralih ke fallback dan menjawab pertanyaan asli. Jika $a_1$ tersedia, penanda \texttt{\{bridge\}} pada $q_2$ diganti dengan $a_1$ sehingga terbentuk kueri hop kedua.
@@ -409,7 +409,7 @@ Implementasi BM25 menggunakan tokenisasi sederhana pada judul dan teks, IDF non-
 \section{Reader FLAN-T5-small}
 Reader menggunakan \texttt{google/flan-t5-small} dengan revisi yang dikunci, yaitu \texttt{0fc9ddf78a1e988dac52e2dac162b0ede4fd74ab}. Model memiliki sekitar 77 juta parameter dan dijalankan dalam mode evaluasi dengan presisi \texttt{float32} pada CPU (saat uji smoke) maupun GPU CUDA (saat benchmark 100 soal). Prompt reader memuat instruksi singkat, blok konteks, petunjuk pendukung jika tersedia, pertanyaan, dan penanda \texttt{Answer:}. Prompt dirancang agar model menghasilkan frasa jawaban singkat yang sesuai dengan evaluasi EM.
 
-Parameter inferensi yang digunakan adalah \texttt{max\_context\_tokens=400}, \texttt{max\_input\_tokens=512}, \texttt{max\_new\_tokens=16}, \texttt{num\_beams=1}, dan \texttt{do\_sample=false}. Blok konteks dipotong lebih dahulu sebelum instruksi dan pertanyaan digabungkan, sehingga pertanyaan tidak ikut terpotong. Jika tidak ada passage, seluruh passage kosong, atau keluaran decoder kosong atau mengandung penanda tidak terjawab, reader mengembalikan \texttt{None}. Nilai tersebut memicu fallback atau status error pada jalur pemanggil.
+Parameter inferensi yang digunakan adalah \texttt{max\_context\_tokens=400}, \texttt{max\_input\_tokens=512}, \texttt{max\_new\_tokens=16}, \texttt{num\_beams=1}, dan \texttt{do\_sample=false}. Reader memangkas blok konteks lebih dahulu, lalu menerapkan batas 512 token pada prompt lengkap. Reader mengembalikan \texttt{None} jika pertanyaan atau konteks kosong, atau jika keluaran yang telah dibersihkan kosong atau persis sama dengan salah satu penanda \texttt{unanswerable}, \texttt{unknown}, atau \texttt{n/a}. Pada hop pertama bridge, jawaban yang tidak dapat dipakai memicu fallback ke pertanyaan asli. Pada pembacaan akhir, jawaban kosong dapat menghasilkan status \texttt{error}.
 
 \section{Baseline Single-Pass}
 Baseline melakukan satu kali pencarian dan satu kali pembacaan. Pertanyaan asli digunakan sebagai kueri BM25, lima passage teratas diberikan kepada reader, dan jawaban langsung dicatat. Baseline tidak menggunakan classifier, decomposer, subpertanyaan, atau penggabungan bukti. Dengan demikian, baseline menjadi pembanding yang bersih untuk mengukur tambahan manfaat dari proses multi-hop.
@@ -422,12 +422,14 @@ Runner membaca dataset JSONL dan daftar ID, memproses setiap ID sesuai urutan, d
 File output dibuka dengan mode eksklusif sehingga runner menolak menimpa hasil sebelumnya. Kebijakan ini menjaga integritas artefak eksperimen dan memudahkan penelusuran versi. Setiap record memuat latensi dalam milidetik, sehingga analisis biaya dapat dilakukan tanpa menjalankan ulang model.
 
 \section{Prosedur Eksperimen}
-Eksperimen dijalankan dalam dua tahap. Tahap pertama adalah verifikasi fungsional pada smoke set sepuluh soal. Setiap komponen diuji secara terpisah sebelum diintegrasikan: classifier diuji pada sepuluh soal, decomposer diuji pada sepuluh soal, bridge diuji pada dua soal, dan reader diuji pada batas konteks. Setelah integrasi, baseline dan recreate dijalankan pada smoke set untuk memastikan satu record dihasilkan per ID dan trace memuat field yang lengkap.
+Verifikasi fungsional dimulai dengan pengujian komponen secara terpisah. Classifier dan dekomposer diuji pada sepuluh soal smoke, jalur bridge diuji pada dua soal dengan dekomposisi yang sudah disiapkan, dan reader diuji pada batas konteks. Setelah integrasi, baseline dan recreate dijalankan pada smoke set yang sama untuk memeriksa satu trace per ID, rute classifier, judul bukti, dan fallback (FINA-16).
 
-Tahap kedua adalah benchmark pada 100 soal evaluasi. Baseline dijalankan terlebih dahulu untuk memperoleh acuan. Pipeline recreate kemudian dijalankan pada ID yang sama dengan urutan yang sama. Jika waktu tidak mencukupi, evaluasi dilakukan pada irisan ID yang selesai di kedua mode, dan ukuran sampel aktual dilaporkan. Prediksi kosong atau gagal dihitung sebagai nol pada EM dan F1. Hasil disimpan sebagai prediksi JSONL, metrik ringkas, dan trace yang dapat diperiksa per soal.
+Benchmark FINA-11 memuat ketiga model sebelum pencatatan latensi per soal. Baseline dijalankan terlebih dahulu, diikuti recreate pada 100 ID yang sama dalam urutan yang sama. Prediksi kosong atau gagal tetap dihitung sebagai nol pada tabel utama. Evaluasi irisan menggunakan 99 ID yang menghasilkan jawaban tidak kosong setelah normalisasi di kedua mode. Hasil disimpan sebagai prediksi JSONL, rekap metrik, dan trace per soal. Eksperimen FINA-17 mengukur Recall@5 menggunakan pertanyaan asli, membandingkan QA single-pass pada smoke set, dan menguji dua retriever dengan dekomposisi tetap pada empat soal.
+
+Tuning dekomposer berangkat dari \texttt{e70a744}. Sepuluh soal FINA-16 digunakan untuk menyusun dan menguji aturan. Setelah kode dibekukan pada \texttt{9cf5893}, uji terpisah mengambil lima ID pertama untuk setiap tipe gold dari urutan \texttt{eval\_ids.json}. Daftarnya disimpan di \texttt{fixtures/recreate-tuning-holdout-ids.json} sebelum inferensi. Kedua uji mencatat jumlah jalur multi-hop yang selesai, EM, F1, dan median latensi.
 
 \section{Metrik dan Analisis}
-Metrik utama adalah Exact Match dan token F1, dihitung secara keseluruhan dan per tipe gold. Selain itu, dilaporkan jumlah sampel, jumlah prediksi kosong atau gagal, dan median latensi per mode. Median dipilih daripada rata-rata karena distribusi latensi memiliki ekor panjang akibat pemuatan model pada soal pertama. Untuk perbandingan antar-mode, digunakan ID yang sama agar perbedaan tidak disebabkan oleh komposisi soal.
+Metrik utama adalah Exact Match dan rata-rata token F1 per soal, dilaporkan sebagai persentase secara keseluruhan dan per tipe gold. Scorer juga menghitung jumlah prediksi kosong atau gagal dan median latensi per soal. Latensi smoke dari CLI dapat mencakup pemuatan model pada soal pertama. Model pada benchmark GPU dimuat sebelum pencatatan latensi per soal. Kedua pengujian menggunakan daftar ID masing-masing, sehingga selisih latensi antarpengujian tidak mengisolasi pengaruh perangkat.
 
 Analisis kesalahan dilakukan dengan menelusuri trace. Untuk setiap prediksi yang salah, diperiksa tipe prediksi, subpertanyaan yang dihasilkan, judul passage pada setiap hop, jawaban perantara, dan status fallback. Kategori kesalahan yang digunakan adalah kesalahan klasifikasi, kegagalan dekomposisi, kegagalan retrieval, kesalahan reader, dan kesalahan penggabungan bukti. Kategori ini membantu menentukan apakah perbaikan harus difokuskan pada model, prompt, retriever, atau strategi konteks.
 
@@ -442,13 +444,13 @@ Pengembangan komponen dan verifikasi smoke dijalankan pada lingkungan CPU dengan
 \toprule
 Komponen & Spesifikasi \\
 \midrule
-Sistem operasi & Windows 11 (AMD64, 16 thread CPU) untuk pengembangan dan benchmark; Linux untuk audit \\
+Sistem operasi & Windows 11 (AMD64, 16 thread CPU) pada benchmark FINA-11 \\
 Python & 3.12.10 (smoke CPU) dan 3.13.17 (Conda \texttt{research}, benchmark GPU) \\
 PyTorch & 2.15.0+cpu (smoke CPU) dan 2.11.0+cu128 (benchmark GPU) \\
 Transformers & 5.24.1 \\
 scikit-learn dan joblib & 1.7.2 dan 1.5.2 \\
 Classifier & TF-IDF unigram--bigram, regresi logistik, seed 42 \\
-Decomposer & Qwen2.5-1.5B-Instruct (rev. \texttt{989aa798}), greedy, maks. 128 token baru \\
+Decomposer (FINA-11 dan FINA-16) & Qwen2.5-1.5B-Instruct (rev. \texttt{989aa798}), prompt v1, greedy, maks. 128 token baru \\
 Retriever & BM25Okapi, $k_1=1.5$, $b=0.75$, top-$k=5$ (opsional hybrid: MiniLM-L6-v2 + RRF $k=60$) \\
 Reader & FLAN-T5-small (rev. \texttt{0fc9ddf7}), konteks 400 token, input 512 token, jawaban 16 token \\
 Perangkat & CPU (\texttt{OMP\_NUM\_THREADS=4}) untuk smoke; NVIDIA GeForce RTX 3050 6GB Laptop GPU (CUDA 12.8) untuk benchmark 100 soal \\
@@ -467,10 +469,10 @@ Tabel \ref{tab:perbedaan} merangkum perbedaan utama antara implementasi ini dan 
 \toprule
 Aspek & Paper EffiChainQA & Implementasi ini \\
 \midrule
-Sumber bukti & Indeks Wikipedia penuh, sekitar 37 juta paragraf & Sepuluh kandidat resmi per soal \\
+Sumber bukti & Indeks Wikipedia penuh, sekitar 37 juta paragraf & Maksimal sepuluh kandidat FullWiki per soal \\
 Retriever & Contriever--ATLAS--NQ & BM25Okapi, top-5 (plus opsi hybrid RRF) \\
 Reader & EviQA dan FiD, T5 770M & FLAN-T5-small, 77M \\
-Decomposer & ChatGPT dan ONUS+L & Qwen2.5-1.5B-Instruct (zero-shot) \\
+Decomposer & ChatGPT dan ONUS+L & Benchmark utama memakai Qwen2.5-1.5B-Instruct dengan prompt v1 \\
 Classifier & BERT fine-tuned, akurasi 98,7\% & TF-IDF dan regresi logistik \\
 Perangkat & GPU kelas server & CPU (smoke) dan GPU laptop RTX 3050 6GB (benchmark 100 soal) \\
 Evaluasi & Dev HotpotQA 7.405 soal & Subset 100 soal, 80 bridge dan 20 comparison \\
@@ -478,7 +480,7 @@ Evaluasi & Dev HotpotQA 7.405 soal & Subset 100 soal, 80 bridge dan 20 compariso
 \end{tabular}
 \end{table}
 
-Perbedaan yang paling berpengaruh adalah cakupan sumber bukti. Dengan hanya sepuluh kandidat per soal, tugas retrieval menjadi lebih mudah daripada mencari pada seluruh Wikipedia. Sebaliknya, reader yang jauh lebih kecil dan decomposer yang tidak dilatih khusus membuat kualitas jawaban berpotensi lebih rendah. Oleh karena itu, hasil penelitian ini tidak dimaksudkan untuk membantah atau mengonfirmasi angka paper, melainkan untuk mengukur pengaruh relatif alur multi-hop dalam pengaturan yang terkontrol.
+Pembatasan kandidat memperkecil ruang pencarian sekaligus menghilangkan sebagian judul bukti gold dari pilihan retriever. Perbandingan baseline dan recreate mengukur pengaruh penambahan classifier, dekomposer, dan RecomposeNet secara bersama dalam pengaturan tersebut.
 \chapter{HASIL DAN PEMBAHASAN}
 
 \section{Implementasi Perangkat Lunak}
@@ -495,7 +497,7 @@ Modul & Berkas & Fungsi \\
 Kontrak & \texttt{contracts.py} & Struktur data dan tanda tangan fungsi \\
 Data loader & \texttt{data\_loader.py} & Membaca soal dan kandidat passage \\
 Classifier & \texttt{classifier.py} & Memprediksi bridge atau comparison \\
-Decomposer & \texttt{decomposer.py}, \texttt{prompts/} & Menghasilkan dua subpertanyaan dan validasi \\
+Decomposer & \texttt{decomposer.py}, \texttt{prompts/} & Menghasilkan dan memvalidasi dua subpertanyaan. Versi tuning mencoba aturan terlebih dahulu dan mendukung Ollama \\
 Bridge & \texttt{bridge.py} & Dua hop berurutan dan penggabungan bukti \\
 Comparison & \texttt{comparison.py} & Dua cabang independen dan interleaving bukti \\
 Retriever & \texttt{retriever.py} & BM25Okapi dengan top-5 \\
@@ -509,9 +511,7 @@ Scorer & \texttt{eval/scorer.py} & EM, F1, latensi, dan rekap per tipe \\
 \end{tabular}
 \end{table}
 
-README di repositori FinalML memuat perintah setup dan rerun. Berkas \texttt{docs/DEMO.md} memuat dua alur demo, daftar ID, dan tautan ke paket akhir. Tabel \ref{tab:artefak} memetakan artefak eksperimen utama ke berkas aktual di repositori.
-
-Model classifier disimpan sebagai artefak joblib. Model decomposer dan reader diunduh dari Hugging Face saat pertama diperlukan, dengan revisi terkunci. Tabel smoke dan benchmark utama di Bab IV menyajikan run historis dengan prompt v1. Konfigurasi v2 menyelesaikan 10 trace multi-hop tanpa fallback atau error pada daftar smoke yang sama, dengan EM dan F1 masing-masing 20\%. Trace v2 dan hasil uji terpisah tersedia pada \texttt{docs/RECREATE\_TUNING.md}.
+Repositori menyimpan classifier sebagai artefak joblib. Revisi Qwen2.5-1.5B-Instruct dan FLAN-T5-small dikunci dalam konfigurasi, sedangkan identitas model Ollama pada uji tuning dicatat di \texttt{docs/RECREATE\_TUNING.md}. Tabel \ref{tab:artefak} memetakan hasil ke artefak eksperimennya.
 
 \begin{table}[htbp]
 \centering
@@ -527,14 +527,15 @@ Prediksi FINA-11 & \texttt{outputs/fina11-preds-baseline.jsonl}, \texttt{outputs
 Trace FINA-11 & \texttt{outputs/fina11-baseline-eval.jsonl}, \texttt{outputs/fina11-recreate-eval.jsonl} & 100 trace per mode; sumber bedah 4 trace dan audit kesalahan \\
 Rekap FINA-11 & \texttt{docs/fina11-benchmark.json}, \texttt{docs/BENCHMARK.md} & Tabel \ref{tab:benchmark}, irisan $N=99$, dan diagnostik 100 soal \\
 Verifikasi FINA-16 & \texttt{outputs/fina16-baseline-verified.jsonl}, \texttt{outputs/fina16-recreate-smoke.jsonl} & Tabel \ref{tab:baselinesmoke} (smoke CPU 10 soal) \\
-Hybrid FINA-17 & \texttt{docs/hybrid-smoke.json}, \texttt{docs/HYBRID.md}, \texttt{artifacts/fina17/embedding\_cache.safetensors} & Tabel \ref{tab:hybrid} (Recall@5, single-pass smoke, cache 1.092 passage) \\
+Tuning dekomposer & \texttt{docs/RECREATE\_TUNING.md}, trace \texttt{outputs/recreate-tuning-*.jsonl} dan fixture ID uji & Tabel \ref{tab:tuning}, trace smoke dan uji terpisah \\
+Hybrid FINA-17 & \texttt{docs/hybrid-smoke.json}, \texttt{docs/HYBRID.md}, trace \texttt{outputs/fina17-*.jsonl} & Recall@5, QA single-pass dan multi-hop terkontrol, serta statistik cache \\
 Laporan repositori & \texttt{docs/REPORT.md}, \texttt{revised-main.tex} & Laporan Markdown GitHub tertaut dan laporan akademik LaTeX \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \section{Verifikasi Fungsional}
-Verifikasi dilakukan secara bertahap sebelum benchmark penuh. Tabel \ref{tab:verifikasi} merangkum hasil pengujian yang tersedia. Pengujian unit pada repositori dinyatakan lulus, termasuk pengujian kontrak, retriever, decomposer, bridge, comparison, reader, runner, dan hybrid retriever.
+Tabel \ref{tab:verifikasi} merangkum pemeriksaan komponen dan hasil verifikasi smoke yang didokumentasikan di repositori. Pemeriksaan dengan dekomposisi yang sudah disiapkan menguji jalur RecomposeNet secara terpisah dari inferensi dekomposer.
 
 \begin{table}[htbp]
 \centering
@@ -546,21 +547,21 @@ Komponen & Pengujian & Hasil \\
 \midrule
 Kontrak modul & Import dan validasi fixture & Lulus \\
 Classifier & Sepuluh soal smoke & 10/10 prediksi benar \\
-Decomposer & Sepuluh soal smoke & 10/10 dapat diparse; 7 flag review \\
-Bridge & Dua soal bridge & 2/2 status ok, seluruh assertion lulus \\
+Decomposer & Pemeriksaan awal pada 10 soal smoke & 10/10 dapat diparse, 7 ditandai untuk tinjauan \\
+Bridge & Dua soal dengan dekomposisi tetap & 2/2 status \texttt{ok}, termasuk substitusi entitas dan deduplikasi bukti \\
 Comparison & Dua soal smoke dan uji cabang & 3/3 pytest lulus; EM uji 50,00\% \\
 Reader & Batas konteks 400 token & 4/4 pytest lulus \\
 Runner dan CLI & Trace, ID hilang, file output & Lulus \\
 Baseline & Sepuluh soal smoke & 10/10 jawaban; EM 30,00\% \\
 Recreate end-to-end & Sepuluh soal smoke (FINA-16) & Lulus (10/10 jawaban: 3 ok, 7 fallback; EM 30,00\%) \\
-Hybrid retriever & Unit test (61/61) dan Recall@5 & Lulus; Recall@5 eval +3,00 pp \\
+Hybrid retriever & Pengujian fungsi dan Recall@5 & Recall@5 eval naik 3,00 poin persentase dari BM25 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 Classifier mencapai akurasi 10/10 pada smoke set dengan distribusi lima bridge dan lima comparison. Hasil ini menunjukkan bahwa model TF-IDF dan regresi logistik mampu memisahkan kedua tipe pada sampel kecil, meskipun belum cukup untuk menyimpulkan akurasi pada seluruh distribusi. Paper melaporkan akurasi BERT sebesar 98,7\% pada data yang lebih besar; angka tersebut tidak dapat dibandingkan langsung karena perbedaan model, data uji, dan prosedur evaluasi.
 
-Decomposer menghasilkan keluaran yang dapat diparse pada 10/10 soal smoke. Namun, tujuh keluaran memicu flag review, terutama karena subpertanyaan kedua berbentuk pernyataan, bukan pertanyaan, atau karena entitas pada pertanyaan comparison tidak terpisah dengan jelas. Temuan ini sesuai dengan catatan dokumentasi bahwa validator diperketat setelah smoke awal direkam. Setelah validator baru diterapkan, keluaran seperti itu akan ditolak dan memicu repair atau fallback. Perilaku ini penting karena menunjukkan bahwa keberhasilan parsing tidak sama dengan validitas semantik.
+Pemeriksaan awal pada \texttt{docs/decomposer-smoke.json} berhasil memparse 10 keluaran dan menandai tujuh untuk ditinjau, termasuk subpertanyaan bridge berbentuk pernyataan dan subpertanyaan comparison yang tidak memisahkan entitas. Hasil ini mendokumentasikan pemeriksaan awal. FINA-16 mengukur perilaku pipeline terintegrasi dengan validator dan percobaan perbaikan.
 
 Jalur bridge diuji pada dua soal dan menghasilkan status ok pada keduanya. Pada soal pertama, jawaban perantara adalah Karl Marx and Frederick Engels, lalu kueri hop kedua dibentuk dari jawaban tersebut dan reader akhir menghasilkan Karl Marx. Jawaban perantara yang berupa frasa majemuk menunjukkan bahwa substitusi mekanis dapat berjalan, tetapi kueri hop kedua bisa menjadi janggal. Trace menyimpan jawaban perantara sehingga kasus semacam ini dapat ditelusuri pada analisis kesalahan.
 
@@ -586,12 +587,12 @@ Recreate & Comparison & 5 & 40,00 & 40,00 & 0 & 290.543,43 \\
 \end{tabular}
 \end{table}
 
-EM dan F1 bernilai sama pada smoke set karena jawaban yang benar selalu berupa frasa pendek yang identik dengan gold, sedangkan jawaban yang salah tidak memiliki tumpang tindih token yang cukup untuk menaikkan F1. Pada mode recreate, tiga soal selesai mengeksekusi jalur multi-hop penuh (satu soal bridge \texttt{5a8587dd5542997b5ce40000} dan dua soal comparison, termasuk \texttt{5ae4ebeb55429908b63264bb} yang tepat menjawab \textit{no}), sedangkan tujuh soal memicu fallback ke pertanyaan asli akibat validator menolak format keluaran dekomposer (empat bridge dengan $q_2$ berbentuk pernyataan dan tiga comparison dengan pemisahan entitas tidak valid). Seluruh sepuluh jawaban akhir recreate identik dengan baseline, sehingga EM/F1 keduanya sama. Median latensi recreate pada CPU mencapai 307.193,44 ms (sekitar 5,1 menit per soal) karena pemanggilan dekomposer dan percobaan perbaikan.
+Tiga soal memiliki EM dan F1 sebesar 1, sedangkan tujuh soal lainnya memperoleh 0 pada kedua metrik. Seluruh jawaban akhir recreate identik dengan baseline. Tiga soal menjalankan jalur multi-hop penuh, yaitu satu bridge dan dua comparison. Tujuh soal beralih ke pertanyaan asli setelah validasi dekomposer gagal. Keempat kasus bridge memuat penolakan $q_2$ tanpa kata tanya, sedangkan ketiga kasus comparison memuat penolakan terkait pemilihan entitas. Median latensi end-to-end recreate pada CPU adalah 307.193,44 ms atau sekitar 5,1 menit per soal, termasuk dekomposisi dan percobaan perbaikan jika dilakukan.
 
 Perbedaan EM antara bridge dan comparison pada smoke set, yaitu 20,00\% dan 40,00\%, tidak dapat ditafsirkan sebagai keunggulan comparison karena masing-masing split hanya berisi lima soal. Satu jawaban benar tambahan mengubah EM sebesar 20 poin persentase. Karena ukuran sampel kecil dan latensi CPU yang tinggi, pengujian utama dilanjutkan pada 100 soal evaluasi dengan akselerasi GPU laptop.
 
 \section{Hasil Benchmark 100 Soal}
-Benchmark utama (FINA-11) dijalankan pada seluruh 100 soal evaluasi terkunci (\texttt{data/hotpotqa/eval\_ids.json}: 80 bridge dan 20 comparison) pada perangkat GPU laptop NVIDIA GeForce RTX 3050 6GB (\texttt{PyTorch 2.11.0+cu128}, \texttt{DECOMPOSER\_DEVICE=cuda}) dengan bobot model, prompt, dan decoding greedy yang identik. Kedua mode selesai penuh 100/100 soal dan diverifikasi memiliki daftar serta urutan ID yang persis sama (\texttt{exact\_match=true}) sebelum selisih skor dihitung. Total waktu eksekusi setelah model dimuat adalah 11,07 detik untuk baseline dan 341,22 detik (sekitar 5,7 menit) untuk recreate. Tabel \ref{tab:benchmark} menyajikan metrik utama dari \texttt{eval/scorer.py}.
+Benchmark FINA-11 menggunakan recreate sebelum tuning dengan Qwen2.5-1.5B-Instruct dan prompt v1. Eksperimen dijalankan pada GPU laptop NVIDIA GeForce RTX 3050 6 GB dengan PyTorch 2.11.0+cu128. Reader berjalan pada CUDA dan perangkat dekomposer ditetapkan melalui \texttt{DECOMPOSER\_DEVICE=cuda}. Kedua mode memproses seluruh 100 soal dalam urutan yang sama dengan \texttt{data/hotpotqa/eval\_ids.json}. Rekap \texttt{docs/fina11-benchmark.json} mencatat \texttt{exact\_id\_and\_order\_match} bernilai benar. Total waktu eksekusi setelah model dimuat adalah 11,07 detik untuk baseline dan 341,22 detik untuk recreate. Tabel \ref{tab:benchmark} menyajikan metrik dari \texttt{eval/scorer.py}.
 
 \begin{table}[htbp]
 \centering
@@ -614,16 +615,42 @@ Recreate & Comparison & 20 & 45,00 & 50,00 & 0 & 3.236,87 \\
 
 Pada 100 soal evaluasi identik, pipeline recreate mencatat selisih EM sebesar $-8{,}00$ poin persentase dan selisih F1 sebesar $-8{,}41$ poin persentase dibanding baseline. Penurunan lebih besar terjadi pada tipe bridge ($\Delta\mathrm{EM}=-8{,}75$ pp, $\Delta\mathrm{F1}=-9{,}88$ pp) dibanding tipe comparison ($\Delta\mathrm{EM}=-5{,}00$ pp, $\Delta\mathrm{F1}=-2{,}50$ pp). Satu prediksi recreate pada tipe bridge (\texttt{5ae077735542993d6555eb6d}) dihitung sebagai kosong/gagal karena keluaran model berupa simbol \texttt{=>} yang menjadi string kosong setelah normalisasi. Jika dievaluasi hanya pada irisan 99 ID non-gagal (\texttt{--intersection}), baseline memperoleh EM 26,26\% dan F1 39,46\% (bridge 20,25\% EM / 36,16\% F1), sedangkan recreate memperoleh EM 19,19\% dan F1 31,98\% (bridge 12,66\% EM / 27,42\% F1).
 
-Dari sisi biaya komputasi, median latensi recreate pada GPU adalah 2.881,32 ms per soal, atau sekitar 29,3 kali lebih lambat daripada baseline sebesar 98,21 ms (selisih $+2.783{,}11$ ms). Meski akselerasi GPU RTX 3050 memangkas latensi recreate lebih dari 100 kali dibanding CPU pada smoke set (307.193,44 ms menjadi 2.881,32 ms), tambahan biaya generasi dekomposer serta beberapa tahap retrieval dan reading tetap menjadi beban operasional yang dominan.
+Pada benchmark GPU, median latensi recreate sebesar 2.881,32 ms atau 29,3 kali median baseline sebesar 98,21 ms. Selisihnya 2.783,11 ms per soal berdasarkan median tiap mode. Median CPU pada Tabel \ref{tab:baselinesmoke} berasal dari kumpulan soal dan prosedur pemuatan model yang berbeda, sehingga rasio CPU terhadap GPU tidak dilaporkan sebagai ukuran percepatan perangkat.
 
 \section{Pembahasan Pengaruh Multi-Hop}
 Pertanyaan utama penelitian ini adalah apakah dekomposisi dan RecomposeNet meningkatkan kualitas jawaban dibanding baseline single-pass pada pengaturan yang sama. Secara mekanis, ada dua sumber potensi peningkatan. Pertama, pada soal bridge, dekomposisi memaksa sistem mencari entitas perantara terlebih dahulu, sehingga kueri kedua dapat lebih terarah. Kedua, pada soal comparison, pemisahan subpertanyaan membuat kedua entitas dicari secara independen dan bukti dari keduanya dapat dimasukkan ke dalam konteks secara seimbang.
 
-Namun, hasil benchmark 100 soal menunjukkan bahwa sumber penurunan justru mendominasi pada konfigurasi SLM zero-shot ini. Penelusuran trace pada seluruh 100 soal memperlihatkan tiga temuan kuantitatif utama. Pertama, classifier TF-IDF dan regresi logistik mencapai akurasi 93,00\% (93/100), terdiri atas 95,00\% pada bridge (76/80) dan 85,00\% pada comparison (17/20), sehingga kesalahan rute bukanlah penyebab utama penurunan skor.
+Classifier TF-IDF dan regresi logistik mencapai akurasi 93,00\% (93/100), dengan 95,00\% pada bridge (76/80) dan 85,00\% pada comparison (17/20). Akurasi ini mengukur kesesuaian rute dengan label gold. Kontribusi salah rute terhadap selisih skor belum diukur melalui pengujian dengan rute gold.
 
-Kedua, dari 100 soal, hanya 60 soal (49 bridge dan 11 comparison) yang mengeksekusi jalur multi-hop penuh (\texttt{status=ok}), sedangkan 40 soal (31 bridge dan 9 comparison) beralih ke \texttt{fallback} single-pass karena validator menolak keluaran Qwen2.5-1.5B-Instruct. Rincian penyebab fallback terdiri atas 27 kasus \texttt{bridge} dengan $q_2$ berbentuk pernyataan bukan kata tanya, 6 kasus \texttt{comparison} yang kedua subpertanyaannya menyasar entitas sama, 6 kesalahan penanda \texttt{\{bridge\}}, dan 1 kasus \texttt{comparison} yang tidak menyebut entitas asli. Seluruh 40 kasus fallback tersebut mempertahankan jawaban baseline secara identik, tetapi tetap menambah latensi dekomposisi dan percobaan perbaikan.
+Dari 100 soal, 60 menjalankan multi-hop dengan \texttt{status=ok} (49 bridge dan 11 comparison menurut tipe gold), termasuk satu keluaran yang kemudian dihitung kosong oleh scorer. Sebanyak 40 soal beralih ke \texttt{fallback} setelah validasi dekomposer gagal (31 bridge dan 9 comparison menurut tipe gold). Skrip benchmark menetapkan satu kategori dari gabungan pesan dua percobaan per fallback. Hasilnya 27 kategori $q_2$ tanpa kata tanya, 6 kesalahan penanda \texttt{\{bridge\}}, 6 kasus kedua subpertanyaan menyasar entitas yang sama, dan 1 kasus entitas asli tidak disebut. Kategori ini merangkum pesan validator. Satu trace dapat memuat penolakan yang berbeda pada percobaan awal dan perbaikan.
 
-Ketiga, perbandingan jawaban per ID menunjukkan bahwa 68 soal menghasilkan jawaban yang identik dengan baseline (40 fallback ditambah 28 eksekusi multi-hop yang konvergen ke jawaban sama), 3 soal mengalami peningkatan F1 (dari 0,00 menjadi 0,50, yaitu \texttt{5adc393f5542996e685252e7} pada profesi Maher Sabry dan Til Schweiger, \texttt{5a80afcf554299485f5986b9} pada proposal Boren--McCurdy, serta \texttt{5a83870f554299123d8c2149} pada pencabutan Black Act), 15 soal berubah teks jawaban dengan skor sama, dan 14 soal mengalami penurunan skor (8 kehilangan EM dari 1,0 menjadi 0,0 dan 6 kehilangan F1 parsial). Dengan demikian, dalam pengaturan zero-shot dengan reader 77M dan ruang pencarian sepuluh kandidat resmi, propagasi kesalahan antar-hop dan drift dekomposisi lebih banyak menghilangkan jawaban benar baseline daripada menghasilkan jawaban benar baru.
+Keempat puluh fallback mengembalikan jawaban yang identik dengan baseline, dengan EM 25,00\% dan F1 37,89\% pada kedua mode. Median latensi pada 40 ID tersebut adalah 99,15 ms untuk baseline dan 4.585,90 ms untuk recreate. Pada 60 ID yang menjalankan multi-hop, EM turun dari 28,33\% menjadi 15,00\% dan F1 turun dari 41,52\% menjadi 27,51\%. Subset ini dibentuk dari status yang tercatat pada recreate, sehingga hasilnya bersifat diagnostik.
+
+Di seluruh benchmark, 68 teks jawaban identik (40 fallback dan 28 multi-hop). Dari 32 teks yang berubah, 15 mempertahankan skor, tiga menaikkan F1 dari 0,00 menjadi 0,50, dan 14 menurunkan skor. Pada kelompok terakhir, delapan kehilangan kecocokan persis dan enam kehilangan sebagian atau seluruh F1 parsial. Ketiga perbaikan F1 terjadi pada \texttt{5adc393f5542996e685252e7}, \texttt{5a80afcf554299485f5986b9}, dan \texttt{5a83870f554299123d8c2149}. Tidak ada kecocokan persis baru pada recreate.
+
+\section{Hasil Tuning Dekomposer}
+Tabel \ref{tab:tuning} membandingkan recreate FINA-16 dengan versi tuning pada 10 ID smoke yang sama dan melaporkan hasil versi tuning pada 10 ID terpisah. Reader tetap memakai FLAN-T5-small pada CPU dengan BM25 top-5 dan batas konteks 400 token. Pada smoke, semua pertanyaan diselesaikan dengan aturan. Pada uji terpisah, semua pertanyaan memakai prompt v2 dengan Qwen2.5 3B Q4\_K\_M melalui Ollama pada GPU. Konfigurasi run dan identitas model dicatat di \texttt{docs/RECREATE\_TUNING.md}.
+
+\begin{table}[htbp]
+\centering
+\caption{Penyelesaian jalur multi-hop dan kualitas jawaban recreate sebelum dan setelah tuning}
+\label{tab:tuning}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{4.5cm}rrrrrr@{}}
+\toprule
+Pengujian & $N$ & \texttt{ok} & \texttt{fallback} & EM (\%) & F1 (\%) & Median (ms) \\
+\midrule
+Smoke FINA-16 (v1) & 10 & 3 & 7 & 30,00 & 30,00 & 307.193,44 \\
+Smoke setelah tuning & 10 & 10 & 0 & 20,00 & 20,00 & 2.458,16 \\
+Uji terpisah setelah tuning & 10 & 10 & 0 & 20,00 & 28,00 & 3.571,64 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Kedua set setelah tuning menghasilkan sepuluh trace \texttt{ok} dengan pencarian \texttt{hop1}, \texttt{hop2}, dan \texttt{original}, judul bukti pada setiap tahap, serta jawaban perantara. Tidak ada trace \texttt{error} atau prediksi kosong pada tiga pengujian. Pada smoke, seluruh tujuh kasus yang sebelumnya fallback menyelesaikan multi-hop setelah tuning. Jumlah jawaban yang cocok persis dengan gold turun dari tiga menjadi dua. Median latensi smoke setelah tuning mencakup jalur berbasis aturan yang melewati generasi dekomposisi oleh model.
+
+Uji terpisah menunjukkan bahwa jalur model v2 juga dapat menyelesaikan multi-hop pada sampel tersebut, dengan EM 20,00\% dan F1 28,00\%. Kedua hasil tuning berlaku untuk set masing-masing. FINA-11 tetap menjadi benchmark 100 soal untuk konfigurasi v1.
+
 \section{Perbandingan dengan Paper}
 Tabel \ref{tab:perbandinganpaper} menempatkan hasil penelitian ini di samping angka referensi dari Tabel 5 paper EffiChainQA \cite{roh2024}, yakni 44,34 EM untuk konfigurasi terbaik berbasis ChatGPT (\texttt{BERT--ChatGPT--DuoG}) dan 34,28 EM untuk konfigurasi tanpa LLM (\texttt{BERT--ONUS+L--UniG}). Perbandingan ini bersifat kontekstual karena komponen model, korpus pencarian, dan ukuran subset evaluasi berbeda.
 
@@ -638,133 +665,129 @@ Konfigurasi & Decomposer & Reader & EM \\
 EffiChainQA terbaik (Tabel 5 paper) & ChatGPT & T5 770M & 44,34 \\
 EffiChainQA tanpa LLM (Tabel 5 paper) & ONUS+L & T5 770M & 34,28 \\
 Baseline smoke 10 soal (penelitian ini) & -- & FLAN-T5-small & 30,00 \\
-Single-pass hybrid smoke 10 soal (FINA-17) & -- (BM25+MiniLM RRF) & FLAN-T5-small & 40,00 \\
+Single-pass hybrid smoke 10 soal (FINA-17) & -- & FLAN-T5-small & 40,00 \\
 Baseline 100 soal (penelitian ini) & -- & FLAN-T5-small & 27,00 \\
 Recreate 100 soal (penelitian ini) & Qwen2.5-1.5B & FLAN-T5-small & 19,00 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Angka EM baseline 100 soal sebesar 27,00\%, recreate 100 soal sebesar 19,00\%, maupun single-pass hybrid smoke sebesar 40,00\% tidak dapat dibandingkan secara langsung dengan 44,34 EM atau 34,28 EM pada Tabel 5 paper karena perbedaan ukuran subset (100 atau 10 soal dibanding 7.405 soal dev), korpus (sepuluh kandidat TF-IDF FullWiki per soal dibanding 37 juta paragraf Wikipedia), serta kapasitas model. Namun, kontras arahnya sangat informatif: bahkan pada paper asli, penggantian ChatGPT (44,34 EM) oleh decomposer non-LLM terlatih ONUS+L (34,28 EM) menurunkan EM sebesar 10,06 poin. Ketika decomposer dijalankan secara zero-shot (Qwen2.5-1.5B-Instruct) dan reader hanya berukuran 77M tanpa fine-tuning (FLAN-T5-small), kualitas dekomposisi dan kapasitas pembacaan belum cukup kuat untuk mengatasi propagasi kesalahan antar-hop, sedangkan perbaikan pada sisi retrieval (Hybrid RRF, Recall@5 eval naik dari 51,50\% menjadi 54,50\%) memberi sinyal peningkatan yang lebih konsisten pada smoke set.
-
-Perbedaan yang paling penting juga terletak pada cakupan retrieval. Paper mencari pada seluruh Wikipedia, sedangkan penelitian ini memilih dari sepuluh kandidat resmi. Kondisi ini membuat baseline single-pass sudah relatif mudah menemukan salah satu atau kedua passage pendukung, sedangkan kesalahan pada subpertanyaan justru dapat menggeser bukti yang benar keluar dari jendela 400 token.
+Skor paper memberi konteks untuk dua konfigurasi EffiChainQA yang berbeda pada dekomposer dan susunan reader (DuoG dan UniG). Selisih 10,06 poin EM di antara keduanya mencakup kedua perubahan tersebut. Eksperimen proyek menggunakan subset development, kandidat per soal, dan model yang berbeda. Dalam benchmark proyek, kedua mode memakai kandidat dan reader yang sama, sehingga perbandingan mengukur hasil penambahan pipeline multi-hop secara keseluruhan.
 
 \section{Eksperimen Retrieval Hybrid}
-Sebagai eksperimen opsional (FINA-17), tim menguji penggabungan BM25 dan dense retrieval menggunakan \textit{reciprocal rank fusion}. Dense retriever menggunakan \texttt{sentence-transformers/all-MiniLM-L6-v2} dengan revisi yang dikunci (\texttt{1110a243fdf4706b3f48f1d95db1a4f5529b4d41}) dan embedding 384 dimensi, dilengkapi cache embedding kandidat persisten berformat \texttt{safetensors} untuk 1.092 kandidat unik (smoke dan eval) dengan tingkat \textit{cache hit} 100\% saat inferensi. Kedua daftar peringkat digabungkan dengan konstanta RRF 60, lalu diambil lima passage teratas. Tabel \ref{tab:hybrid} merangkum hasil yang tersedia.
+Eksperimen FINA-17 menggabungkan BM25 dan dense retrieval menggunakan \textit{reciprocal rank fusion} (RRF) dengan konstanta 60. Dense retriever menggunakan \texttt{sentence-transformers/all-MiniLM-L6-v2} pada revisi \texttt{1110a243fdf4706b3f48f1d95db1a4f5529b4d41}, dengan embedding 384 dimensi. Cache \texttt{safetensors} memuat embedding 1.092 kandidat unik dari smoke dan eval. Pengukuran dijalankan pada CPU dengan cache kandidat yang sudah terisi.
+
+Recall@5 adalah proporsi judul unik dari \textit{supporting facts} gold yang ditemukan di lima passage teratas, dengan pembilang dan penyebut dijumlahkan lintas soal. Pengukuran ini menggunakan pertanyaan asli sebagai kueri. Tabel \ref{tab:hybrid} juga mencatat proporsi soal dengan seluruh judul gold ditemukan dan median latensi khusus pencarian pada eval.
 
 \begin{table}[htbp]
 \centering
-\caption{Hasil eksperimen retrieval hybrid}
+\caption{Kualitas dan latensi retrieval pada FINA-17}
 \label{tab:hybrid}
-\begin{tabular}{@{}p{4.3cm}p{2.9cm}p{2.9cm}p{1.9cm}@{}}
+\begin{tabular}{@{}p{5.8cm}rrr@{}}
 \toprule
-Metrik & BM25 & Hybrid & Selisih \\
+Metrik & BM25 & Dense MiniLM & Hybrid RRF \\
 \midrule
-Recall@5 smoke (10 soal) & 50,00\% & 70,00\% & +20,00 pp \\
-Recall@5 eval (100 soal) & 51,50\% & 54,50\% & +3,00 pp \\
-EM single-pass (10 soal) & 30,00\% & 40,00\% & +10,00 pp \\
-F1 single-pass (10 soal) & 30,00\% & 40,00\% & +10,00 pp \\
-Median latensi (ms) & 354,61 & 411,15 & +56,54 ms \\
+Recall@5 smoke (10 soal) & 50,00\% & 70,00\% & 70,00\% \\
+Recall@5 eval (100 soal) & 51,50\% & 53,00\% & 54,50\% \\
+Seluruh judul gold ditemukan (smoke) & 3/10 & 5/10 & 5/10 \\
+Seluruh judul gold ditemukan (eval) & 21/100 & 22/100 & 24/100 \\
+Median latensi retrieval eval (ms) & 1,51 & 21,06 & 22,03 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Peningkatan recall paling besar terjadi pada smoke set, yaitu dari 50,00\% menjadi 70,00\% (proporsi soal yang menemukan seluruh bukti gold naik dari 30,0\% menjadi 50,0\%). Pada eval 100 soal, Hybrid RRF (54,50\%) mengungguli baik BM25 saja (51,50\%, $+3{,}00$ pp) maupun dense MiniLM saja (53,00\%, $+1{,}50$ pp), dan menaikkan proporsi penemuan seluruh bukti gold dari 21,0\% menjadi 24,0\%. Pada uji single-pass sepuluh soal, EM dan F1 naik dari 30,00\% menjadi 40,00\% (dengan kenaikan bridge dari 20,00\% menjadi 40,00\%) dan tambahan latensi hanya 56,54 ms. Pada uji multi-hop terkontrol terhadap empat soal smoke terverifikasi (dua bridge dan dua comparison), hybrid mempertahankan EM/F1 50,00\% dengan tambahan latensi hanya 12,53 ms berkat penggunaan ulang cache kandidat 120/120 kali. Evaluasi hybrid multi-hop penuh pada seluruh 100 soal eval belum dijalankan dan dicatat sebagai eksperimen lanjutan pasca-benchmark utama, dengan skrip dan trace acuan \texttt{outputs/fina11-recreate-eval.jsonl} yang sudah siap digunakan.
+Pada 100 soal eval, hybrid menemukan 109 dari 200 judul gold, dibanding 103 untuk BM25 dan 106 untuk dense MiniLM. Daftar kandidat memuat 114 judul gold, sehingga batas atas recall berbasis judul pada daftar kandidat ini adalah 57,00\%. Median latensi pencarian naik 20,52 ms dari BM25 ke hybrid saat seluruh embedding kandidat yang diakses tersedia dalam cache.
+
+\begin{table}[htbp]
+\centering
+\caption{Kualitas jawaban dan latensi end-to-end pada smoke FINA-17}
+\label{tab:hybridqa}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{4.3cm}rrrrr@{}}
+\toprule
+Jalur dan retriever & $N$ & EM (\%) & F1 (\%) & Kosong/gagal & Median (ms) \\
+\midrule
+Single-pass BM25 & 10 & 30,00 & 30,00 & 0 & 354,61 \\
+Single-pass hybrid & 10 & 40,00 & 40,00 & 0 & 411,15 \\
+Multi-hop BM25 & 4 & 50,00 & 50,00 & 0 & 807,91 \\
+Multi-hop hybrid & 4 & 50,00 & 50,00 & 0 & 820,44 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Tabel \ref{tab:hybridqa} menyajikan skor QA. Pada uji single-pass dengan reader yang sudah dimuat, kenaikan EM dan F1 berasal dari satu jawaban bridge. Pada soal \texttt{5a8587dd5542997b5ce40000}, hybrid memasukkan artikel \textit{The Basham Brothers} ke top-5 dan jawaban berubah dari \textit{Raw} menjadi jawaban gold \textit{Total Nonstop Action Wrestling}. Median latensi single-pass naik 56,54 ms.
+
+Uji multi-hop menggunakan subpertanyaan yang disiapkan sebelumnya untuk dua soal bridge dan dua soal comparison. Rute diambil dari prediksi classifier smoke yang tersimpan di \texttt{outputs/fina04-smoke.jsonl}. Keempat jawaban akhir identik antara BM25 dan hybrid, dengan kenaikan median latensi 12,53 ms dan 120 dari 120 akses embedding kandidat hybrid dilayani oleh cache. Pengukuran empat soal ini mencakup retrieval dan reading setelah dekomposisi ditetapkan. Hasil QA multi-hop hybrid pada seluruh 100 soal eval belum tersedia.
 
 \section{Analisis Kesalahan}
-Analisis kesalahan dilakukan pada tiga lapisan: kesalahan awal baseline pada smoke set sepuluh soal, bedah menyeluruh empat trace benchmark 100 soal per tahap (dua bridge dan dua comparison, dari classifier hingga reader), serta sintesis pola kesalahan sistemik pada seluruh 100 soal evaluasi.
+Analisis menelusuri kesalahan baseline pada smoke set dan empat trace benchmark yang mewakili perbaikan parsial maupun penurunan skor. Trace mencatat kueri, judul passage, dan jawaban perantara. Petunjuk tentang penyebab kesalahan ditafsirkan dari urutan kejadian tersebut.
 
 \subsection{Kesalahan Awal Baseline pada Smoke Set}
-Pada smoke set, tujuh dari sepuluh jawaban baseline tidak cocok dengan gold; empat contoh representatif (dua bridge dan dua comparison) dirangkum sebagai berikut.
+Pada smoke set, tujuh dari sepuluh jawaban baseline tidak cocok dengan gold. Berikut empat contoh dari trace FINA-16.
 
 \begin{enumerate}
-  \item \textbf{Bridge: gaya arsitektur.} Pertanyaan meminta gaya arsitektur 19 gedung komersial di New York. Jawaban gold adalah The Art Deco style, sedangkan prediksi sistem adalah Italianate. Reader memilih passage distraktor dan bukti gaya yang benar tidak cukup dominan.
-  \item \textbf{Bridge: program saudara Basham.} Pertanyaan meminta program yang diikuti saudara Basham pada 2007. Jawaban gold adalah Total Nonstop Action Wrestling, sedangkan prediksi sistem adalah Raw. Entitas perantara tidak terhubung dan reader memilih program yang lebih sering muncul.
-  \item \textbf{Comparison: penulis yang hidup lebih lama.} Pertanyaan membandingkan Nelson Algren dan Nathanael West. Jawaban gold adalah Nelson Algren, sedangkan prediksi sistem adalah Nathanael West. Perbandingan tanggal lahir dan wafat tidak dilakukan.
-  \item \textbf{Comparison: band yang terbentuk lebih dahulu.} Pertanyaan membandingkan Circus Diablo dan Magic Dirt. Jawaban gold adalah Magic Dirt, sedangkan prediksi sistem adalah Circus Diablo. Relasi temporal tidak diverifikasi.
+  \item \textbf{Gaya arsitektur (bridge).} BM25 menempatkan \textit{Rockefeller Center} di peringkat pertama. Reader menjawab \textit{Italianate}, sementara gold adalah \textit{The Art Deco style}.
+  \item \textbf{Program saudara Basham (bridge).} Baseline menempatkan \textit{Doug Basham} dan \textit{Daniel Hollie} di dua peringkat teratas, lalu menjawab \textit{Raw}. Gold adalah \textit{Total Nonstop Action Wrestling}. Recreate juga menjawab \textit{Raw} setelah menjalankan dua hop.
+  \item \textbf{Usia penulis (comparison).} Untuk pertanyaan tentang penulis yang hidup lebih lama, baseline menjawab \textit{Nathanael West}, sedangkan gold adalah \textit{Nelson Algren}. Judul artikel kedua penulis tidak muncul dalam daftar top-5.
+  \item \textbf{Tahun pembentukan band (comparison).} Artikel \textit{Circus Diablo} dan \textit{Magic Dirt} menempati dua posisi teratas BM25. Kedua passage memuat tahun pembentukan, yaitu 2006 dan 1991. Baseline memilih \textit{Circus Diablo}, sedangkan gold adalah \textit{Magic Dirt}.
 \end{enumerate}
 
-Pada contoh pertama dan kedua, reader kecil cenderung mengambil jawaban yang sering muncul dalam konteks tanpa memastikan keterhubungan entitas dan batasan temporal. Pada contoh ketiga dan keempat, baseline tidak membandingkan atribut tahun lahir/wafat atau tahun pembentukan kedua entitas secara eksplisit.
-
 \subsection{Bedah Empat Trace Benchmark per Tahap}
-Untuk mengidentifikasi secara tepat tahap mana yang membantu dan tahap mana yang gagal pada benchmark 100 soal, empat trace representatif (dua \texttt{bridge} dan dua \texttt{comparison}) dibedah langsung dari berkas \texttt{outputs/fina11-recreate-eval.jsonl} dan \texttt{outputs/fina11-baseline-eval.jsonl}.
+Empat kasus berikut berasal dari \texttt{outputs/fina11-baseline-eval.jsonl} dan \texttt{outputs/fina11-recreate-eval.jsonl}. Classifier memilih rute yang sesuai dengan tipe gold pada keempat kasus.
 
 \begin{enumerate}
-  \item \textbf{Trace Bridge 1 --- Peningkatan F1 Parsial (\texttt{5a80afcf554299485f5986b9}, F1 0,00 menjadi 0,50).} Pertanyaan: \textit{``Who else beside the American university administrator and politician from the state of Oklahoma was part of the Boren-McCurdy proposals?''} (gold: \textit{David McCurdy}; supporting facts: \textit{Boren-McCurdy proposals}, \textit{David L. Boren}). Pada 10 kandidat TF-IDF FullWiki, artikel \textit{Boren-McCurdy proposals} tidak tersedia. Baseline (209,78 ms) terkelabui distraktor administrator universitas dan menjawab \textit{Harry Clifton ``Curley'' Byrd} (EM 0, F1 0,00). Pada mode recreate (3.282,80 ms, \texttt{status=ok}):
-  \begin{itemize}
-    \item \textbf{Classifier (Membantu):} tepat memprediksi \texttt{bridge}.
-    \item \textbf{Decomposer (Parsial):} menghasilkan $q_1$ tentang partisipan lain pada proposal Boren--McCurdy dan $q_2$ berpenanda \texttt{\{bridge\}} di awal kalimat yang lolos validator karena masih memuat klausa \textit{who else}, tetapi gagal mengisolasi entitas perantara \textit{David L. Boren} terlebih dahulu.
-    \item \textbf{Retriever (Membantu terbatas kandidat):} \texttt{hop1} mengangkat \textit{David L. Boren} di peringkat 1 dan \texttt{hop2} mengangkat \textit{Gene Bleymaier} lalu \textit{David L. Boren}; deduplikasi \texttt{hop2--hop1--original} mempertahankan \textit{David L. Boren} di awal anggaran 400 token (sebelum distraktor \textit{Curley Byrd}), meski artikel \textit{Boren-McCurdy proposals} memang absen dari kandidat dataset.
-    \item \textbf{Reader (Gagal di hop-1; Membantu parsial di akhir):} reader hop-1 keliru mengekstrak $a_1=$ \textit{Eugene Anthony Bleymaier}, namun reader akhir tidak menyalin $a_1$ secara buta dan mengekstrak \textit{David Boren} dari artikel \textit{David L. Boren} (F1 naik menjadi 0,50 karena tumpang tindih token \textit{David}, meski belum tepat menunjuk ko-sponsor \textit{David McCurdy}).
-  \end{itemize}
+  \item \textbf{Proposal Boren--McCurdy (bridge, \texttt{5a80afcf554299485f5986b9}).} Gold adalah \textit{David McCurdy}. Baseline menjawab \textit{Harry Clifton \textquotedbl{}Curley\textquotedbl{} Byrd} dan memperoleh F1 0,00. Dekomposer membuat $q_1$ tentang peserta lain dalam proposal. Hop pertama menempatkan \textit{David L. Boren} di peringkat pertama, tetapi reader menghasilkan \textit{Eugene Anthony Bleymaier}. Nama itu dimasukkan ke kueri hop kedua, yang menempatkan \textit{Gene Bleymaier} di peringkat pertama dan \textit{David L. Boren} di peringkat kedua. Artikel \textit{Boren-McCurdy proposals} absen dari daftar kandidat. Jawaban akhir \textit{David Boren} memperoleh F1 0,50 dari token \textit{David}, dengan EM tetap 0.
 
-  \item \textbf{Trace Bridge 2 --- Propagasi Kesalahan Hop-1 (\texttt{5ac0b1835542992a796ded65}, EM 1,00 menjadi 0,00).} Pertanyaan: \textit{``Bordan Tkachuk was the former CEO of which company, which provides IT products?''} (gold: \textit{Viglen}; supporting facts: \textit{Bordan Tkachuk}, \textit{Viglen}). Meski artikel \textit{Viglen} absen dari 10 kandidat FullWiki, kalimat pertama passage \textit{Bordan Tkachuk} menyebut langsung \textit{``the former CEO of Viglen''}. Baseline (85,28 ms) mengekstrak \textit{Viglen} dengan tepat (EM 1, F1 1,00). Pada mode recreate (1.650,21 ms, \texttt{status=ok}):
-  \begin{itemize}
-    \item \textbf{Classifier (Membantu):} tepat memprediksi \texttt{bridge}.
-    \item \textbf{Decomposer (Parsial):} memecah menjadi $q_1=$ \textit{``Who was Bordan Tkachuk's previous employer?''} dan template $q_2=$ \textit{``What company did \{bridge\} provide IT products for?''} (struktur valid, namun arah relasi $q_2$ sedikit bergeser).
-    \item \textbf{Retriever (Membantu di hop-1; Gagal di hop-2):} \texttt{hop1} menempatkan \textit{Bordan Tkachuk} di peringkat 1 (\textit{Bordan Tkachuk}, \textit{Sheri McCoy}, \textit{Mike Long (American businessman)}, \textit{Chris Moller}, \textit{Triple Canopy}). Setelah $a_1$ keliru menjadi \textit{Sulgrave Partners LLC}, kueri \texttt{hop2} menyingkirkan \textit{Bordan Tkachuk} dari top-5 dan menaikkan distraktor \textit{Mike Long (American businessman)} ke posisi pertama konteks gabungan.
-    \item \textbf{Reader (Gagal --- Akar Masalah):} reader hop-1 gagal membaca fakta \textit{former CEO of Viglen} di passage pertama dan malah mengekstrak $a_1=$ \textit{Sulgrave Partners LLC} dari distraktor \textit{Mike Long}. Blok \texttt{Supporting hints:} kemudian memaksa reader akhir menyalin \textit{Sulgrave Partners LLC} (EM 0, F1 0,00).
-  \end{itemize}
+  \item \textbf{Perusahaan Bordan Tkachuk (bridge, \texttt{5ac0b1835542992a796ded65}).} Baseline menjawab \textit{Viglen}, sesuai gold. Hop pertama menanyakan pemberi kerja Tkachuk dan menempatkan artikel \textit{Bordan Tkachuk} di peringkat pertama. Artikel itu menyebut bahwa Tkachuk pernah menjadi CEO Viglen, tetapi reader menghasilkan \textit{Sulgrave Partners LLC}, yang disebut dalam artikel distraktor \textit{Mike Long (American businessman)}. Setelah nama itu masuk ke $q_2$, artikel Tkachuk keluar dari top-5 hop kedua dan artikel Mike Long naik ke posisi pertama. Jawaban akhir sama dengan subjawaban yang salah. EM dan F1 turun dari 1,00 ke 0,00.
 
-  \item \textbf{Trace Comparison 1 --- Dekomposisi dan Interleaving Membantu (\texttt{5adc393f5542996e685252e7}, F1 0,00 menjadi 0,50).} Pertanyaan: \textit{``What occupations are shared by Maher Sabry and Til Schweiger?''} (gold: \textit{director, and producer}; supporting facts: \textit{Maher Sabry}, \textit{Til Schweiger}). Baseline (66,70 ms) hanya menjawab \textit{screenwriter} (EM 0, F1 0,00). Pada mode recreate (2.402,24 ms, \texttt{status=ok}):
-  \begin{itemize}
-    \item \textbf{Classifier (Membantu):} tepat memprediksi \texttt{comparison}.
-    \item \textbf{Decomposer (Membantu):} menghasilkan dua subpertanyaan independen yang bersih, $q_1=$ \textit{``What occupations does Maher Sabry have?''} dan $q_2=$ \textit{``What occupations does Til Schweiger have?''}.
-    \item \textbf{Retriever dan Interleaving (Membantu):} \texttt{hop1} menempatkan \textit{Maher Sabry} di peringkat 1, sedangkan \texttt{hop2} mengangkat film-film Til Schweiger (\textit{Schutzengel (film)}, \textit{Kokow\"a\"ah}, \textit{Kokow\"a\"ah 2}, karena artikel utama \textit{Til Schweiger} tidak hadir pada 10 kandidat). Interleaving \texttt{comparison.py} menempatkan bukti kedua tokoh secara seimbang di awal 400 token.
-    \item \textbf{Reader (Membantu di cabang; Parsial di akhir):} cabang 1 mengekstrak $a_1=$ \textit{theatre director, playwright, film director, producer and screenwriter, poet} dan cabang 2 mengekstrak $a_2=$ \textit{actor and director}. Namun pada tahap akhir, reader 77M menyalin seluruh daftar $a_1$ alih-alih menghitung irisan ketat \textit{director, and producer}, sehingga memperoleh F1 0,50 (+0,50 dari baseline) tetapi EM tetap 0.
-  \end{itemize}
+  \item \textbf{Profesi Maher Sabry dan Til Schweiger (comparison, \texttt{5adc393f5542996e685252e7}).} Gold adalah \textit{director, and producer} dan baseline menjawab \textit{screenwriter}. Pertanyaan dan kedua subpertanyaan sudah tercantum sebagai contoh dalam prompt comparison v1. Cabang pertama menempatkan \textit{Maher Sabry} di peringkat pertama dan menghasilkan daftar profesinya. Cabang kedua menempatkan \textit{Schutzengel (film)} di peringkat pertama dan menghasilkan \textit{actor and director}. Kandidat memuat beberapa film Schweiger, sementara artikel utamanya absen. Jawaban akhir mengulang daftar dari cabang pertama. F1 naik dari 0,00 ke 0,50 karena daftar memuat token gold, dengan EM tetap 0.
 
-  \item \textbf{Trace Comparison 2 --- Absennya Kandidat dan Halusinasi Subjawaban (\texttt{5a85e24a5542994775f6067f}, EM 1,00 menjadi 0,00).} Pertanyaan: \textit{``Are Hoodoo Gurus and Pierre Bouvier of the same nationality?''} (gold: \textit{no}; supporting facts: \textit{Hoodoo Gurus} [Australia], \textit{Pierre Bouvier} [Kanada]). Seluruh 10 kandidat FullWiki soal ini hanya berisi artikel terkait band Australia Hoodoo Gurus tanpa satu pun passage mengenai \textit{Pierre Bouvier}. Baseline (56,00 ms) menjawab \textit{no} (EM 1, F1 1,00). Pada mode recreate (1.786,48 ms, \texttt{status=ok}):
-  \begin{itemize}
-    \item \textbf{Classifier (Membantu):} tepat memprediksi \texttt{comparison}.
-    \item \textbf{Decomposer (Membantu):} memecah tepat menjadi $q_1=$ \textit{``What is the nationality of Hoodoo Gurus?''} dan $q_2=$ \textit{``What is the nationality of Pierre Bouvier?''}.
-    \item \textbf{Retriever (Membantu di cabang 1; Gagal di cabang 2 akibat batas kandidat):} karena \textit{Pierre Bouvier} tidak ada dalam kandidat, baik \texttt{hop1} maupun \texttt{hop2} mengembalikan lima passage musisi Australia yang persis sama (\textit{James Baker (musician)}, \textit{You Open My Eyes}, \textit{Richard Grossman (bassist)}, \textit{Ampology}, \textit{Armchair Gurus}).
-    \item \textbf{Reader (Membantu di cabang 1; Gagal di cabang 2 dan akhir):} cabang 1 benar mengekstrak $a_1=$ \textit{Australian}, tetapi pada cabang 2 reader 77M gagal menyatakan tidak terjawab (\textit{unanswerable}) dan ikut mengekstrak $a_2=$ \textit{Australian} dari musisi Australia. Dua petunjuk yang identik ini membuat reader akhir secara keliru membalik jawaban menjadi \textit{yes} (EM 0, F1 0,00).
-  \end{itemize}
+  \item \textbf{Kebangsaan Hoodoo Gurus dan Pierre Bouvier (comparison, \texttt{5a85e24a5542994775f6067f}).} Baseline menjawab \textit{no}, sesuai gold. Dekomposer membuat pertanyaan kebangsaan untuk tiap entitas. Daftar kandidat tidak memuat artikel Pierre Bouvier. Kedua cabang mengembalikan lima judul yang sama, termasuk \textit{You Open My Eyes}, yang menyebut Hoodoo Gurus sebagai grup Australia. Reader menghasilkan \textit{Australian} pada kedua cabang dan menjawab \textit{yes} pada tahap akhir. EM dan F1 turun dari 1,00 ke 0,00.
 \end{enumerate}
 
 \subsection{Pola Kesalahan Sistemik pada 100 Soal}
-Penelusuran seluruh 100 trace (\texttt{docs/fina11-benchmark.json}) merangkum lima pola kegagalan sistemik yang menjelaskan penurunan skor mode recreate dibandingkan baseline:
+Rekap \texttt{docs/fina11-benchmark.json} mencatat perubahan jawaban dan skor pada 100 soal. Trace memperlihatkan pola berikut.
 
 \begin{enumerate}
-  \item \textbf{Kesalahan rute classifier (7/100 soal).} Meskipun akurasi classifier mencapai 93,00\% (4 bridge diprediksi comparison dan 3 comparison diprediksi bridge), salah rute dapat merusak bentuk dekomposisi, seperti pada \texttt{5a808b57554299485f598651} (gold \texttt{bridge}: \textit{Malayalam}; baseline: \textit{Malayalam cinema} dengan F1 parsial; salah rute ke \texttt{comparison} menurunkan prediksi menjadi \textit{Grandmaster} dengan F1 0).
+  \item \textbf{Kesalahan rute classifier.} Empat soal bridge diprediksi sebagai comparison dan tiga soal comparison diprediksi sebagai bridge. Pada \texttt{5a808b57554299485f598651}, rute comparison menghasilkan \textit{Grandmaster} dengan F1 0. Baseline menjawab \textit{Malayalam cinema} dan memperoleh F1 parsial terhadap gold \textit{Malayalam}.
   \item \textbf{Propagasi kesalahan jawaban perantara (hop-1 error propagation).} Selain \texttt{5ac0b1835542992a796ded65} (\textit{Viglen} menjadi \textit{Sulgrave Partners LLC}), pola identik terjadi pada \texttt{5abce1fa5542993a06baf993} (gold dan baseline: \textit{Irish}, hop pertama mengekstrak julukan Lord Alfred Douglas yaitu \textit{Bosie} sehingga jawaban akhir berubah menjadi \textit{British}) serta \texttt{5ae763aa5542995703ce8c09} (\textit{William Dwight Schultz} berubah menjadi \textit{Isaac Hayes}).
-  \item \textbf{Pergeseran fokus dekomposisi, fallback 40\%, dan over-decomposition.} Selain 40\% kasus fallback validasi, pada soal yang lolos validasi muncul drift semantik seperti \texttt{5a8b98665542995d1e6f1413} (\textit{Jay Schottenstein} menjadi \textit{Zayre}) dan \texttt{5ac3dfee554299204fd21eab} (\textit{Love Hina} menjadi \textit{Yji Ueda} akibat arah relasi $q_2$ terbalik), serta pemecahan berlebih pada soal yang nyaris single-hop seperti \texttt{5a7d3f895542995f4f402248} (\textit{a mountain Banshee} terpotong menjadi \textit{a mountain}, F1 0,67). Temuan ini sejalan dengan catatan Roh et al. (2024) bahwa sebagian soal berlabel bridge bersifat single-hop.
-  \item \textbf{Ketiadaan bukti kandidat dan kegagalan abstain reader.} Sebagaimana dibedah pada \texttt{5a85e24a5542994775f6067f}, ketika artikel entitas tidak hadir di 10 kandidat FullWiki, reader 77M tetap memaksa ekstraksi dari distraktor dan mengirimkan petunjuk menyesatkan ke tahap akhir.
-  \item \textbf{Kebocoran penanda format petunjuk (delimiter echo).} Pada soal bridge \texttt{5ae077735542993d6555eb6d} (gold: \textit{water sprite}, baseline: \textit{a water sprite}), setelah $a_1$ melenceng (\textit{a libretto by Jaroslav Vrchlick}), FLAN-T5-small menyalin simbol pemisah \texttt{=>} dari blok \texttt{Supporting hints:} sebagai jawaban akhir. Setelah normalisasi tanda baca oleh scorer, prediksi tersebut menjadi kosong dan menjadi satu-satunya kasus \texttt{Empty/Failed} pada seluruh 100 soal (gejala serupa muncul pada \texttt{5ab1e97f554299340b525427} dengan keluaran \texttt{=> Pocoyo}).
+  \item \textbf{Pergeseran fokus dekomposisi.} Lolos validasi format masih memungkinkan perubahan makna. Pada \texttt{5a8b98665542995d1e6f1413}, dekomposisi mengalihkan pertanyaan tentang orang menjadi pertanyaan tentang perusahaan dan jawaban berubah dari \textit{Jay Schottenstein} menjadi \textit{Zayre}. Pada \texttt{5ac3dfee554299204fd21eab}, $q_2$ membalik arah relasi tentang manga dan jawaban berubah dari \textit{Love Hina} menjadi \textit{Yji Ueda}. Pada \texttt{5a7d3f895542995f4f402248}, jawaban \textit{a mountain Banshee} berubah menjadi \textit{a mountain} dengan F1 0,67.
+  \item \textbf{Bukti kandidat yang tidak lengkap.} Pada kasus Hoodoo Gurus, cabang kedua menghasilkan subjawaban meski kandidat tidak memuat artikel Pierre Bouvier. Pemeriksaan bukti pada cabang comparison menerima passage berisi teks dengan skor retrieval positif, sehingga passage bertopik terkait dapat tetap lolos.
+  \item \textbf{Simbol format petunjuk dalam jawaban.} Pada \texttt{5ae077735542993d6555eb6d}, baseline menjawab \textit{a water sprite}, sesuai gold setelah normalisasi. Recreate menghasilkan jawaban \texttt{=>}, simbol yang digunakan untuk memisahkan pertanyaan dan jawaban di blok petunjuk. Scorer menghapus tanda baca dan menghitung hasilnya sebagai kosong. Pada \texttt{5ab1e97f554299340b525427}, keluaran serupa \texttt{=> Pocoyo} masih memuat token setelah normalisasi.
 \end{enumerate}
 
-Analisis tiga lapisan ini menunjukkan bahwa perbaikan pada sistem modular tidak cukup hanya menargetkan satu komponen: dekomposer zero-shot membutuhkan penyempurnaan prompt atau fine-tuning agar menekan 40\% fallback dan drift semantik, reader membutuhkan kapasitas lebih besar, kemampuan abstain saat bukti tidak ada, dan pembersihan simbol format yang lebih ketat, sedangkan retriever perlu cakupan semantik tambahan seperti hybrid RRF.
-
 \section{Keterbatasan dan Ancaman Validitas}
-Penelitian ini memiliki beberapa keterbatasan yang perlu diperhatikan saat menafsirkan hasil. Pertama, cakupan retrieval dibatasi pada sepuluh kandidat resmi per soal. Kondisi ini membuat hasil tidak sebanding dengan paper yang mencari pada seluruh Wikipedia, tetapi memberikan kontrol yang lebih baik untuk membandingkan baseline dan recreate. Kedua, reader yang digunakan hanya 77 juta parameter, jauh lebih kecil daripada reader 770M pada paper. Kualitas pembacaan karena itu menjadi bottleneck utama, terlihat dari kesalahan ekstraksi atribut dan sensitivitas terhadap format petunjuk.
+Cakupan retrieval dibatasi pada kandidat FullWiki yang disertakan per soal. Dari 200 judul gold pada eval, 86 judul tidak tersedia dalam daftar kandidat masing-masing soal. Perbedaan korpus pencarian dan komponen model membatasi perbandingan skor dengan paper. Benchmark mengubah classifier, dekomposisi, dan penggabungan bukti secara bersamaan. Kontribusi setiap komponen serta pengaruh ukuran reader belum diisolasi melalui ablasi.
 
-Ketiga, decomposer Qwen2.5-1.5B-Instruct tidak dilatih khusus untuk tugas dekomposisi HotpotQA. Pada CPU, satu pemanggilan membutuhkan puluhan hingga ratusan detik, sehingga benchmark utama 100 soal dijalankan pada GPU laptop RTX 3050 6GB (median 2,88 detik per soal) dengan parameter decoding greedy yang identik. Keempat, ukuran sampel eval 100 soal (terutama 20 soal comparison) dan smoke 10 soal masih memberikan interval kepercayaan yang cukup lebar. Penelitian ini belum melakukan uji signifikansi statistik formal atau pengulangan dengan beberapa seed.
+Benchmark menggunakan satu sampel 100 soal, termasuk 20 soal comparison. Satu jawaban benar tambahan pada kelompok comparison mengubah EM sebesar lima poin persentase. Uji signifikansi, interval kepercayaan, dan pengulangan dengan seed lain belum dilakukan. Latensi dilaporkan untuk perangkat dan prosedur pengukuran masing-masing.
 
-Kelima, evaluasi hanya menggunakan EM dan F1. Metrik tersebut tidak mengukur kualitas bukti, ketepatan subpertanyaan, atau validitas proses penalaran. Sebuah jawaban bisa benar karena kebetulan atau karena reader mengandalkan pengetahuan parametrik, bukan karena bukti yang ditemukan. Analisis trace membantu mengurangi risiko ini, tetapi belum menggantikan evaluasi supporting facts secara sistematis.
+Soal smoke tuning dipakai saat menyusun aturan. Uji terpisah terdiri atas 10 soal dari himpunan eval FINA-11 dan terpisah dari smoke. Pengujian tuning juga mengubah aturan, prompt, dan pada uji terpisah model pembangkit serta perangkatnya. Hasil ini belum mengisolasi pengaruh tiap perubahan atau mengukur skor dan latensi versi tuning pada seluruh 100 soal.
 
-Keenam, perbandingan dengan paper bersifat kontekstual. Perbedaan retriever, reader, decomposer, classifier, dan cakupan pencarian membuat angka tidak dapat diperlakukan sebagai replikasi langsung. Klaim yang dapat diuji dalam penelitian ini adalah pengaruh relatif alur multi-hop dalam pengaturan yang sama, bukan superioritas sistem terhadap EffiChainQA asli.
+Contoh dalam \texttt{effichainqa/prompts/decompose\_comparison.v1.txt} muncul verbatim pada satu soal eval, \texttt{5adc393f5542996e685252e7}. Dekomposer menerima pertanyaan dan pasangan subpertanyaan yang persis sama dalam prompt tersebut. Sebagai pemeriksaan sensitivitas, trace dinilai ulang pada 99 ID setelah mengeluarkan soal contoh dan tetap menghitung prediksi kosong. Baseline memperoleh EM 27,27\% dan F1 40,47\%, sementara recreate memperoleh EM 19,19\% dan F1 31,48\%. Tabel \ref{tab:benchmark} tetap melaporkan seluruh 100 soal sesuai daftar ID terkunci.
+
+EM dan F1 mengukur kemiripan jawaban dengan gold. Recall@5 mengukur cakupan judul pada eksperimen retrieval dengan kueri asli. Ketepatan kalimat pendukung, kesesuaian subpertanyaan, dan penggunaan bukti oleh reader belum dievaluasi secara sistematis. Trace digunakan untuk menafsirkan kasus individual.
 \chapter{KESIMPULAN DAN SARAN}
 
 \section{Kesimpulan}
 Berdasarkan perancangan, implementasi, dan hasil yang tersedia, dapat disimpulkan hal-hal berikut.
 \begin{enumerate}
   \item Alur EffiChainQA berhasil direproduksi secara konseptual sebagai pipeline modular yang terdiri atas classifier, decomposer, RecomposeNet bridge, RecomposeNet comparison, retriever BM25, reader FLAN-T5-small, runner, dan scorer. Seluruh komponen terhubung melalui kontrak data dan menghasilkan trace per soal.
-  \item Verifikasi fungsional menunjukkan bahwa seluruh 61 unit test lulus, classifier mencapai akurasi 10/10 pada smoke set dan 93,00\% (93/100) pada 100 soal evaluasi, serta kedua mode menghasilkan jawaban pada 10/10 soal smoke di CPU dengan EM dan F1 sama-sama 30,00\% (baseline median 886,22 ms; recreate median 307.193,44 ms dengan 3 eksekusi multi-hop penuh dan 7 fallback).
-  \item Pada benchmark utama 100 soal terkunci di GPU RTX 3050 6GB (80 bridge dan 20 comparison), baseline single-pass mencapai EM 27,00\% dan F1 40,07\% (0 gagal, median latensi 98,21 ms), sedangkan pipeline recreate mencapai EM 19,00\% ($-8{,}00$ pp) dan F1 31,66\% ($-8{,}41$ pp, 1 prediksi kosong setelah normalisasi, median latensi 2.881,32 ms). Dalam konfigurasi SLM zero-shot tanpa pelatihan ulang khusus ini, dekomposisi multi-hop belum melampaui baseline karena 40\% fallback dekomposer dan propagasi kesalahan antar-hop, meskipun menaikkan F1 pada sebagian kasus yang menuntut ekstraksi atribut eksplisit.
-  \item Perbedaan utama terhadap paper terletak pada cakupan retrieval, ukuran reader, dan jenis decomposer. Implementasi ini menggunakan sepuluh kandidat resmi per soal, FLAN-T5-small 77M, dan Qwen2.5-1.5B-Instruct zero-shot, sedangkan paper menggunakan indeks Wikipedia penuh, reader 770M terlatih, serta ChatGPT dan ONUS+L. Perbedaan tersebut membatasi perbandingan langsung, tetapi memberikan pengaturan yang terkontrol untuk mengukur pengaruh relatif multi-hop.
-  \item Retrieval hybrid (BM25 + MiniLM-L6-v2 melalui RRF dan cache \texttt{safetensors}) meningkatkan Recall@5 dari 50,00\% menjadi 70,00\% pada smoke set dan dari 51,50\% menjadi 54,50\% pada eval 100 soal. Pada uji single-pass sepuluh soal, EM dan F1 naik dari 30,00\% menjadi 40,00\% dengan tambahan latensi 56,54 ms, sedangkan pada uji multi-hop terkontrol empat soal smoke overhead latensi hanya 12,53 ms berkat \textit{cache hit} 100\%. Evaluasi hybrid multi-hop penuh 100 soal belum dijalankan dan dicatat sebagai eksperimen lanjutan.
-  \item Analisis kesalahan pada 100 soal menunjukkan bahwa selain kesalahan pemilihan entitas dan batasan temporal pada baseline, jalur multi-hop memunculkan empat sumber degradasi baru: propagasi jawaban keliru dari hop pertama, pergeseran fokus dekomposisi (termasuk \textit{over-decomposition} pada soal nyaris single-hop), kesalahan ekstraksi atribut cabang comparison, dan kebocoran simbol format \texttt{=>} dari blok petunjuk.
+  \item Pada smoke CPU, kedua mode memberi sepuluh jawaban yang identik dan memperoleh EM serta F1 30,00\%. Recreate menjalankan multi-hop pada tiga soal dan fallback pada tujuh soal. Pada benchmark GPU, classifier mencapai akurasi rute 93,00\% terhadap tipe gold.
+  \item Pada 100 soal benchmark GPU sebelum tuning, baseline mencapai EM 27,00\%, F1 40,07\%, dan median latensi 98,21 ms. Recreate mencapai EM 19,00\%, F1 31,66\%, dan median latensi 2.881,32 ms, dengan satu jawaban kosong setelah normalisasi. Baseline unggul delapan poin EM dan 8,41 poin F1. Median latensi recreate mencapai 29,3 kali median baseline.
+  \item Seluruh fallback pada 40 soal benchmark menghasilkan jawaban yang sama dengan baseline. Pada 60 soal yang menjalankan multi-hop, tiga jawaban membaik secara parsial dan delapan kehilangan kecocokan persis. Satu dari tiga kasus yang membaik sudah muncul dalam prompt comparison. Penilaian ulang tanpa soal itu tetap menunjukkan EM dan F1 yang lebih tinggi pada baseline.
+  \item Tuning menaikkan jumlah jalur multi-hop yang selesai pada smoke dari 3/10 menjadi 10/10, sementara EM dan F1 masing-masing turun 10 poin persentase. Pada 10 soal terpisah, versi tuning juga menyelesaikan seluruh jalur dengan EM 20,00\% dan F1 28,00\%. Pengujian pada seluruh 100 soal diperlukan untuk mengukur dampak tuning pada benchmark utama.
+  \item Hybrid RRF menaikkan Recall@5 dari 50,00\% ke 70,00\% pada smoke dan dari 51,50\% ke 54,50\% pada eval. EM dan F1 single-pass smoke naik dari 30,00\% ke 40,00\% karena satu jawaban bridge menjadi benar. Pada uji empat soal dengan dekomposisi tetap, EM dan F1 bertahan di 50,00\% dan median latensi naik 12,53 ms. Skor QA hybrid multi-hop untuk seluruh 100 soal eval belum tersedia.
 \end{enumerate}
 
 \section{Saran}
 Beberapa saran untuk pengembangan selanjutnya adalah sebagai berikut.
 \begin{enumerate}
-  \item Menjalankan evaluasi multi-hop penuh 100 soal untuk retrieval hybrid (\texttt{scripts/run\_hybrid\_eval.py --action full-multihop}) terhadap trace acuan \texttt{outputs/fina11-recreate-eval.jsonl}, serta membersihkan artefak simbol format (seperti penanda \texttt{=>}) pada tahap post-processing reader.
+  \item Menguji recreate sebelum dan setelah tuning pada 100 ID FINA-11 sambil menyamakan perangkat dan reader. Uji variasi aturan, prompt, dan generator secara terpisah agar kontribusinya dapat diukur.
+  \item Membandingkan BM25 dan retrieval hybrid pada 100 ID FINA-11 dengan versi dekomposer yang sama, serta membersihkan simbol format seperti \texttt{=>} pada tahap post-processing reader.
   \item Melakukan uji signifikansi, misalnya McNemar untuk pasangan prediksi benar--salah, serta menghitung interval kepercayaan bootstrap. Perbedaan beberapa poin persentase pada 100 soal perlu diuji sebelum ditafsirkan sebagai peningkatan yang nyata.
   \item Meningkatkan kualitas retrieval melalui hybrid retrieval penuh, reranking, atau penambahan kandidat. Recall@5 BM25 yang hanya sekitar 51,50\% pada eval menunjukkan bahwa hampir separuh bukti gold tidak masuk lima passage teratas.
   \item Mengganti atau menambah kapasitas reader, misalnya menggunakan model yang lebih besar atau melakukan fine-tuning pada data HotpotQA. Reader 77M memiliki keterbatasan dalam membedakan entitas dan memahami batasan temporal.
-  \item Meningkatkan kualitas decomposer melalui distilasi, few-shot prompting yang lebih terarah, atau data dekomposisi yang telah disaring. Validator juga dapat diperluas untuk memeriksa independensi subpertanyaan comparison dan keterkaitan entitas secara lebih ketat.
+  \item Mengambil contoh prompt dekomposer dari data yang terpisah dari himpunan evaluasi. Setelah itu, bandingkan kualitas dekomposisi dari beberapa contoh prompt dan periksa apakah subpertanyaan mempertahankan makna serta entitas pertanyaan asli.
   \item Menambahkan evaluasi supporting facts dan kualitas subpertanyaan, bukan hanya jawaban akhir. Dengan demikian, sumber kesalahan dapat dipisahkan antara retrieval, dekomposisi, dan pembacaan.
   \item Mengukur biaya sistem secara menyeluruh, termasuk latensi per tahap, penggunaan memori, jumlah token, dan biaya API jika ada. Klaim efisiensi perlu didasarkan pada pengukuran end-to-end, bukan hanya ukuran parameter.
 \end{enumerate}
@@ -837,10 +860,15 @@ finalML/
     classifier.py
     decomposer.py
     decomposer_config.json
+    structured_decomposition.py
+    ollama_decomposer.py
     prompts/
       decompose_bridge.v1.txt
+      decompose_bridge.v2.txt
       decompose_comparison.v1.txt
+      decompose_comparison.v2.txt
       repair.v1.txt
+      repair.v2.txt
     retriever.py
     hybrid_retriever.py
     reader.py
@@ -863,6 +891,7 @@ finalML/
     prepare_hotpotqa.py
     run_fina11_benchmark.py
     run_hybrid_eval.py
+    validate_tex.py
     test_comparison.py
     test_reader.py
     test_retriever.py
@@ -880,9 +909,12 @@ finalML/
       classifier_config.json
     fina17/
       embedding_cache.safetensors
+  fixtures/
+    recreate-tuning-holdout-ids.json
   docs/
     BENCHMARK.md
     HYBRID.md
+    RECREATE_TUNING.md
     REPORT.md
     fina11-benchmark.json
     hybrid-smoke.json
@@ -897,71 +929,107 @@ finalML/
     fina17-baseline-hybrid-smoke.jsonl
     fina17-multihop-recreate-4ids.jsonl
     fina17-multihop-hybrid-4ids.jsonl
+    recreate-tuning-smoke.jsonl
+    recreate-tuning-holdout.jsonl
   tests/
 \end{verbatim}
 
 \chapter{PERINTAH MENJALANKAN}
-Perintah berikut dijalankan dari akar repositori dengan lingkungan Python 3.12 yang sudah terpasang dependensi.
+Untuk menjalankan smoke v2 pada konfigurasi saat ini, ikuti \href{https://github.com/0xfrq/finalML/blob/main/README.md#verifikasi-smoke-baseline-vs-recreate-fina-16}{README FinalML}. \href{https://github.com/0xfrq/finalML/blob/main/docs/DEMO.md}{Panduan demo} memuat perintah untuk dua ID terpilih, trace tersimpan, dan tautan ke artefak paket akhir.
+
+Perintah berikut menghitung ulang metrik dari artefak di akar repositori. Contoh menggunakan PowerShell dan scorer dapat dijalankan tanpa memuat bobot model. Pada uji multi-hop FINA-17 dan uji tuning terpisah, opsi \texttt{--intersection} membatasi penilaian ke ID yang memiliki prediksi valid. Periksa bahwa hasilnya memuat masing-masing empat dan sepuluh ID.
 \begin{verbatim}
-python -m pip install -r requirements.txt
-python -m pip install -r requirements-classifier.txt
-
-# Baseline pada smoke set
-python -m effichainqa \
-  --dataset data/hotpotqa/smoke_input.jsonl \
-  --ids data/hotpotqa/smoke_ids.json \
-  --mode baseline \
-  --output outputs/baseline-smoke.jsonl
-
-# Recreate pada smoke set
-python -m effichainqa \
-  --dataset data/hotpotqa/smoke_input.jsonl \
-  --ids data/hotpotqa/smoke_ids.json \
-  --mode recreate \
-  --output outputs/recreate-smoke.jsonl
-
-# Evaluasi smoke
-python eval/scorer.py \
-  --gold data/hotpotqa/smoke_gold.jsonl \
-  --preds baseline=outputs/baseline-smoke.jsonl \
-          recreate=outputs/recreate-smoke.jsonl
-
-# Benchmark 100 soal (FINA-11) pada GPU CUDA dan evaluasi
-python scripts/run_fina11_benchmark.py --device cuda
-python eval/scorer.py \
-  --gold data/hotpotqa/eval_gold.jsonl \
-  --preds baseline=outputs/fina11-baseline-eval.jsonl \
+# FINA-11: 100 soal. Tambahkan --intersection untuk irisan 99 ID.
+python eval/scorer.py --gold data/hotpotqa/eval_gold.jsonl `
+  --preds baseline=outputs/fina11-baseline-eval.jsonl `
           recreate=outputs/fina11-recreate-eval.jsonl
 
-# Eksperimen retrieval hybrid (FINA-17: Recall@5 + smoke)
+# FINA-16: verifikasi smoke CPU
+python eval/scorer.py --gold data/hotpotqa/smoke_gold.jsonl `
+  --preds baseline=outputs/fina16-baseline-verified.jsonl `
+          recreate=outputs/fina16-recreate-smoke.jsonl
+
+# FINA-17: single-pass dan uji multi-hop dengan dekomposisi tetap
+python eval/scorer.py --gold data/hotpotqa/smoke_gold.jsonl `
+  --preds bm25=outputs/fina17-baseline-bm25-smoke.jsonl `
+          hybrid=outputs/fina17-baseline-hybrid-smoke.jsonl
+python eval/scorer.py --gold data/hotpotqa/smoke_gold.jsonl `
+  --preds bm25=outputs/fina17-multihop-recreate-4ids.jsonl `
+          hybrid=outputs/fina17-multihop-hybrid-4ids.jsonl `
+  --intersection
+
+# Tuning dekomposer: smoke pada ID yang sama dan uji terpisah
+python eval/scorer.py --gold data/hotpotqa/smoke_gold.jsonl `
+  --preds v1=outputs/fina16-recreate-smoke.jsonl `
+          tuning=outputs/recreate-tuning-smoke.jsonl
+python eval/scorer.py --gold data/hotpotqa/eval_gold.jsonl `
+  --preds tuning=outputs/recreate-tuning-holdout.jsonl `
+  --intersection
+
+python scripts/validate_tex.py
+\end{verbatim}
+Untuk mengulang inferensi FINA-16, FINA-11, dan FINA-17, gunakan salinan kerja pada \texttt{e70a744}, versi pratuning yang menyediakan skrip ketiga eksperimen. Sesuaikan Python, PyTorch, dan pustaka dengan Tabel \ref{tab:lingkungan}. Skrip benchmark dan hybrid menulis artefak ke lokasi bawaan.
+\begin{verbatim}
+# FINA-16: jalankan dengan PyTorch CPU
+$env:OMP_NUM_THREADS = '4'
+python -m effichainqa --mode baseline `
+  --dataset data/hotpotqa/smoke_input.jsonl `
+  --ids data/hotpotqa/smoke_ids.json `
+  --output outputs/baseline-smoke-rerun.jsonl
+python -m effichainqa --mode recreate `
+  --dataset data/hotpotqa/smoke_input.jsonl `
+  --ids data/hotpotqa/smoke_ids.json `
+  --output outputs/recreate-smoke-rerun.jsonl
+
+# FINA-11: jalankan dengan PyTorch CUDA
+python scripts/run_fina11_benchmark.py --device cuda
+
+# FINA-17: Recall@5 serta QA single-pass dan multi-hop smoke
 python scripts/run_hybrid_eval.py --action smoke-and-retrieval
 \end{verbatim}
-Untuk menjalankan CLI \texttt{python -m effichainqa} secara langsung pada 100 soal, ganti berkas input, ID, dan gold dengan \texttt{eval\_input.jsonl}, \texttt{eval\_ids.json}, dan \texttt{eval\_gold.jsonl} (setel \texttt{DECOMPOSER\_DEVICE=cuda} bila menjalankan decomposer pada GPU). Runner CLI menolak menimpa file output yang sudah ada; gunakan nama berkas baru untuk setiap run.
+
+Untuk mengulang tuning, gunakan versi kode \texttt{9cf5893} atau hasil penggabungan \texttt{fb96e31}, PyTorch CPU untuk reader, dan server Ollama lokal dengan model \texttt{qwen2.5:3b} untuk jalur model. Versi pustaka dan digest model tercantum di \texttt{docs/RECREATE\_TUNING.md}.
+\begin{verbatim}
+$env:OMP_NUM_THREADS = '4'
+$env:DECOMPOSER_OLLAMA_MODEL = 'qwen2.5:3b'
+python -m effichainqa --mode recreate `
+  --dataset data/hotpotqa/smoke_input.jsonl `
+  --ids data/hotpotqa/smoke_ids.json `
+  --output outputs/tuning-smoke-rerun.jsonl
+python -m effichainqa --mode recreate `
+  --dataset data/hotpotqa/eval_input.jsonl `
+  --ids fixtures/recreate-tuning-holdout-ids.json `
+  --output outputs/tuning-holdout-rerun.jsonl
+\end{verbatim}
 
 \chapter{FORMAT TRACE}
-Setiap record trace memiliki bentuk berikut.
+Contoh berikut diambil dari trace comparison FINA-16. Kueri pertanyaan asli dan daftar judul disingkat, dan latensi dibulatkan ke dua desimal.
 \begin{verbatim}
 {
-  "id": "5a7db0915542990b8f503a30",
+  "id": "5ae4ebeb55429908b63264bb",
   "mode": "recreate",
-  "predicted_type": "bridge",
+  "predicted_type": "comparison",
   "subquestions": [
-    "Who was Jakob Lukas Schabelitz associated with?",
-    "Which German philosopher was Karl Marx associated with?"
+    "Which district is Jiujiang, Guangdong located in?",
+    "Which district is Ruzhou located in?"
   ],
-  "subanswers": ["Karl Marx"],
+  "subanswers": ["Nanhai District", "Yuexiu District"],
   "retrievals": [
-    {"stage": "hop1", "query": "...", "titles": ["...", "..."]},
-    {"stage": "hop2", "query": "...", "titles": ["...", "..."]},
-    {"stage": "original", "query": "...",
-     "titles": ["...", "..."]}
+    {"stage": "hop1",
+     "query": "Which district is Jiujiang, Guangdong located in?",
+     "titles": ["Longjiang, Foshan", "..."]},
+    {"stage": "hop2",
+     "query": "Which district is Ruzhou located in?",
+     "titles": ["Qizu Pagoda", "..."]},
+    {"stage": "original", "query": "Are Jiujiang, Guangdong ...?",
+     "titles": ["Qizu Pagoda", "..."]}
   ],
-  "answer": "Karl Marx",
-  "latency_ms": 1245.58,
+  "answer": "no",
+  "latency_ms": 149451.87,
   "status": "ok",
   "reason": null
 }
 \end{verbatim}
-Field \texttt{status} dapat bernilai \texttt{ok}, \texttt{fallback}, atau \texttt{error}. Field \texttt{reason} diisi ketika terjadi fallback atau error, misalnya karena dekomposisi gagal atau bukti tidak ditemukan. Format ini memungkinkan evaluasi jawaban dan analisis proses dilakukan dari satu berkas yang sama.
+Field \texttt{status} dapat bernilai \texttt{ok}, \texttt{fallback}, atau \texttt{error}. Field \texttt{reason} dapat memuat alasan fallback, pesan error, atau catatan bukti cabang yang tidak memadai. Scorer memeriksa jawaban setelah normalisasi, sehingga trace berstatus \texttt{ok} dapat tetap dihitung kosong.
 
 \end{document}

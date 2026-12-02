@@ -1,0 +1,490 @@
+{
+  "metadata": {
+    "timestamp_utc": "2026-12-02T08:56:12.508591+00:00",
+    "task": "FINA-17",
+    "hybrid_retriever": {
+      "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+      "embedding_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "embedding_dim": 384,
+      "max_embed_tokens": 256,
+      "pooling": "mean",
+      "l2_normalize": true,
+      "bm25_k1": 1.5,
+      "bm25_b": 0.75,
+      "rrf_k": 60,
+      "top_k": 5,
+      "device": "cpu",
+      "torch_version": "2.15.0+cpu",
+      "transformers_version": "5.24.1",
+      "cache": {
+        "entries": 1092,
+        "hits": 120,
+        "misses": 0,
+        "hit_rate": 1.0,
+        "cache_path": "C:\\Users\\Mu'adz Abdulloh\\Documents\\UNESA\\Machine Learning\\tugas\\finalML\\artifacts\\fina17\\embedding_cache.safetensors"
+      }
+    },
+    "reader": {
+      "model_name": "google/flan-t5-small",
+      "model_revision": "0fc9ddf78a1e988dac52e2dac162b0ede4fd74ab",
+      "max_context_tokens": 400,
+      "max_input_tokens": 512,
+      "max_new_tokens": 16,
+      "num_beams": 1,
+      "do_sample": false,
+      "device": "cpu",
+      "torch_version": "2.15.0+cpu",
+      "transformers_version": "5.24.1"
+    },
+    "classifier_source": "outputs/fina04-smoke.jsonl",
+    "decomposer_config": "effichainqa/decomposer_config.json",
+    "encoder_load_ms": 103631.0,
+    "candidate_prewarm_ms": 45516.24,
+    "newly_cached_candidates": 1092
+  },
+  "retrieval_recall_at_5": {
+    "smoke": {
+      "bm25": {
+        "n_questions": 10,
+        "k": 5,
+        "median_retrieve_ms": 1.57,
+        "splits": {
+          "overall": {
+            "hits": 10,
+            "total_gold_titles": 20,
+            "recall_at_k_pct": 50.0,
+            "all_gold_found": 3,
+            "n_questions": 10,
+            "all_gold_found_pct": 30.0
+          },
+          "bridge": {
+            "hits": 5,
+            "total_gold_titles": 10,
+            "recall_at_k_pct": 50.0,
+            "all_gold_found": 1,
+            "n_questions": 5,
+            "all_gold_found_pct": 20.0
+          },
+          "comparison": {
+            "hits": 5,
+            "total_gold_titles": 10,
+            "recall_at_k_pct": 50.0,
+            "all_gold_found": 2,
+            "n_questions": 5,
+            "all_gold_found_pct": 40.0
+          }
+        }
+      },
+      "dense_minilm": {
+        "n_questions": 10,
+        "k": 5,
+        "median_retrieve_ms": 16.12,
+        "splits": {
+          "overall": {
+            "hits": 14,
+            "total_gold_titles": 20,
+            "recall_at_k_pct": 70.0,
+            "all_gold_found": 5,
+            "n_questions": 10,
+            "all_gold_found_pct": 50.0
+          },
+          "bridge": {
+            "hits": 7,
+            "total_gold_titles": 10,
+            "recall_at_k_pct": 70.0,
+            "all_gold_found": 2,
+            "n_questions": 5,
+            "all_gold_found_pct": 40.0
+          },
+          "comparison": {
+            "hits": 7,
+            "total_gold_titles": 10,
+            "recall_at_k_pct": 70.0,
+            "all_gold_found": 3,
+            "n_questions": 5,
+            "all_gold_found_pct": 60.0
+          }
+        }
+      },
+      "hybrid_rrf": {
+        "n_questions": 10,
+        "k": 5,
+        "median_retrieve_ms": 22.02,
+        "splits": {
+          "overall": {
+            "hits": 14,
+            "total_gold_titles": 20,
+            "recall_at_k_pct": 70.0,
+            "all_gold_found": 5,
+            "n_questions": 10,
+            "all_gold_found_pct": 50.0
+          },
+          "bridge": {
+            "hits": 7,
+            "total_gold_titles": 10,
+            "recall_at_k_pct": 70.0,
+            "all_gold_found": 2,
+            "n_questions": 5,
+            "all_gold_found_pct": 40.0
+          },
+          "comparison": {
+            "hits": 7,
+            "total_gold_titles": 10,
+            "recall_at_k_pct": 70.0,
+            "all_gold_found": 3,
+            "n_questions": 5,
+            "all_gold_found_pct": 60.0
+          }
+        }
+      },
+      "hybrid_cache_stats": {
+        "entries": 1092,
+        "hits": 100,
+        "misses": 0,
+        "hit_rate": 1.0,
+        "cache_path": "C:\\Users\\Mu'adz Abdulloh\\Documents\\UNESA\\Machine Learning\\tugas\\finalML\\artifacts\\fina17\\embedding_cache.safetensors"
+      }
+    },
+    "eval": {
+      "bm25": {
+        "n_questions": 100,
+        "k": 5,
+        "median_retrieve_ms": 1.51,
+        "splits": {
+          "overall": {
+            "hits": 103,
+            "total_gold_titles": 200,
+            "recall_at_k_pct": 51.5,
+            "all_gold_found": 21,
+            "n_questions": 100,
+            "all_gold_found_pct": 21.0
+          },
+          "bridge": {
+            "hits": 87,
+            "total_gold_titles": 160,
+            "recall_at_k_pct": 54.37,
+            "all_gold_found": 18,
+            "n_questions": 80,
+            "all_gold_found_pct": 22.5
+          },
+          "comparison": {
+            "hits": 16,
+            "total_gold_titles": 40,
+            "recall_at_k_pct": 40.0,
+            "all_gold_found": 3,
+            "n_questions": 20,
+            "all_gold_found_pct": 15.0
+          }
+        }
+      },
+      "dense_minilm": {
+        "n_questions": 100,
+        "k": 5,
+        "median_retrieve_ms": 21.06,
+        "splits": {
+          "overall": {
+            "hits": 106,
+            "total_gold_titles": 200,
+            "recall_at_k_pct": 53.0,
+            "all_gold_found": 22,
+            "n_questions": 100,
+            "all_gold_found_pct": 22.0
+          },
+          "bridge": {
+            "hits": 88,
+            "total_gold_titles": 160,
+            "recall_at_k_pct": 55.0,
+            "all_gold_found": 19,
+            "n_questions": 80,
+            "all_gold_found_pct": 23.75
+          },
+          "comparison": {
+            "hits": 18,
+            "total_gold_titles": 40,
+            "recall_at_k_pct": 45.0,
+            "all_gold_found": 3,
+            "n_questions": 20,
+            "all_gold_found_pct": 15.0
+          }
+        }
+      },
+      "hybrid_rrf": {
+        "n_questions": 100,
+        "k": 5,
+        "median_retrieve_ms": 22.03,
+        "splits": {
+          "overall": {
+            "hits": 109,
+            "total_gold_titles": 200,
+            "recall_at_k_pct": 54.5,
+            "all_gold_found": 24,
+            "n_questions": 100,
+            "all_gold_found_pct": 24.0
+          },
+          "bridge": {
+            "hits": 91,
+            "total_gold_titles": 160,
+            "recall_at_k_pct": 56.88,
+            "all_gold_found": 21,
+            "n_questions": 80,
+            "all_gold_found_pct": 26.25
+          },
+          "comparison": {
+            "hits": 18,
+            "total_gold_titles": 40,
+            "recall_at_k_pct": 45.0,
+            "all_gold_found": 3,
+            "n_questions": 20,
+            "all_gold_found_pct": 15.0
+          }
+        }
+      },
+      "hybrid_cache_stats": {
+        "entries": 1092,
+        "hits": 993,
+        "misses": 0,
+        "hit_rate": 1.0,
+        "cache_path": "C:\\Users\\Mu'adz Abdulloh\\Documents\\UNESA\\Machine Learning\\tugas\\finalML\\artifacts\\fina17\\embedding_cache.safetensors"
+      }
+    }
+  },
+  "smoke_single_pass_comparison": {
+    "ids": [
+      "5a72aec45542994cef4bc3d7",
+      "5a7db0915542990b8f503a30",
+      "5a79e1275542990198eaefe7",
+      "5abf08985542997719eab625",
+      "5a8587dd5542997b5ce40000",
+      "5a711ef85542994082a3e5ac",
+      "5a83108d55429966c78a6b1e",
+      "5a7a3cea5542994f819ef182",
+      "5ae5f3bb5542996de7b71a7e",
+      "5ae4ebeb55429908b63264bb"
+    ],
+    "metrics": {
+      "baseline_bm25_warm": {
+        "overall": {
+          "n": 10,
+          "em": 30.0,
+          "f1": 30.0,
+          "failed": 0,
+          "median_latency_ms": 354.61
+        },
+        "comparison": {
+          "n": 5,
+          "em": 40.0,
+          "f1": 40.0,
+          "failed": 0,
+          "median_latency_ms": 376.57
+        },
+        "bridge": {
+          "n": 5,
+          "em": 20.0,
+          "f1": 20.0,
+          "failed": 0,
+          "median_latency_ms": 332.65
+        }
+      },
+      "baseline_hybrid_warm": {
+        "overall": {
+          "n": 10,
+          "em": 40.0,
+          "f1": 40.0,
+          "failed": 0,
+          "median_latency_ms": 411.15
+        },
+        "comparison": {
+          "n": 5,
+          "em": 40.0,
+          "f1": 40.0,
+          "failed": 0,
+          "median_latency_ms": 347.38
+        },
+        "bridge": {
+          "n": 5,
+          "em": 40.0,
+          "f1": 40.0,
+          "failed": 0,
+          "median_latency_ms": 480.0
+        }
+      },
+      "fina09_baseline_ref": {
+        "overall": {
+          "n": 10,
+          "em": 30.0,
+          "f1": 30.0,
+          "failed": 0,
+          "median_latency_ms": 1115.41
+        },
+        "comparison": {
+          "n": 5,
+          "em": 40.0,
+          "f1": 40.0,
+          "failed": 0,
+          "median_latency_ms": 1117.78
+        },
+        "bridge": {
+          "n": 5,
+          "em": 20.0,
+          "f1": 20.0,
+          "failed": 0,
+          "median_latency_ms": 1113.05
+        }
+      }
+    },
+    "delta_hybrid_vs_bm25_warm": {
+      "overall": {
+        "delta_em": 10.0,
+        "delta_f1": 10.0,
+        "delta_failed": 0,
+        "delta_median_latency_ms": 56.54
+      },
+      "bridge": {
+        "delta_em": 20.0,
+        "delta_f1": 20.0,
+        "delta_failed": 0,
+        "delta_median_latency_ms": 147.35
+      },
+      "comparison": {
+        "delta_em": 0.0,
+        "delta_f1": 0.0,
+        "delta_failed": 0,
+        "delta_median_latency_ms": -29.19
+      }
+    },
+    "cache_stats": {
+      "entries": 1092,
+      "hits": 100,
+      "misses": 0,
+      "hit_rate": 1.0,
+      "cache_path": "C:\\Users\\Mu'adz Abdulloh\\Documents\\UNESA\\Machine Learning\\tugas\\finalML\\artifacts\\fina17\\embedding_cache.safetensors"
+    }
+  },
+  "smoke_multihop_4ids_controlled": {
+    "ids": [
+      "5a7db0915542990b8f503a30",
+      "5a8587dd5542997b5ce40000",
+      "5abf08985542997719eab625",
+      "5a711ef85542994082a3e5ac"
+    ],
+    "decomposition_source": "docs/bridge-smoke.json (2 bridge) + scripts/test_comparison.py (2 comparison)",
+    "metrics": {
+      "recreate_4ids_bm25": {
+        "overall": {
+          "n": 4,
+          "em": 50.0,
+          "f1": 50.0,
+          "failed": 0,
+          "median_latency_ms": 807.91
+        },
+        "bridge": {
+          "n": 2,
+          "em": 50.0,
+          "f1": 50.0,
+          "failed": 0,
+          "median_latency_ms": 708.49
+        },
+        "comparison": {
+          "n": 2,
+          "em": 50.0,
+          "f1": 50.0,
+          "failed": 0,
+          "median_latency_ms": 1041.81
+        }
+      },
+      "hybrid_4ids_rrf": {
+        "overall": {
+          "n": 4,
+          "em": 50.0,
+          "f1": 50.0,
+          "failed": 0,
+          "median_latency_ms": 820.44
+        },
+        "bridge": {
+          "n": 2,
+          "em": 50.0,
+          "f1": 50.0,
+          "failed": 0,
+          "median_latency_ms": 704.95
+        },
+        "comparison": {
+          "n": 2,
+          "em": 50.0,
+          "f1": 50.0,
+          "failed": 0,
+          "median_latency_ms": 1117.64
+        }
+      }
+    },
+    "delta_hybrid_vs_recreate": {
+      "overall": {
+        "delta_em": 0.0,
+        "delta_f1": 0.0,
+        "delta_failed": 0,
+        "delta_median_latency_ms": 12.53
+      },
+      "bridge": {
+        "delta_em": 0.0,
+        "delta_f1": 0.0,
+        "delta_failed": 0,
+        "delta_median_latency_ms": -3.54
+      },
+      "comparison": {
+        "delta_em": 0.0,
+        "delta_f1": 0.0,
+        "delta_failed": 0,
+        "delta_median_latency_ms": 75.83
+      }
+    },
+    "cache_stats": {
+      "entries": 1092,
+      "hits": 120,
+      "misses": 0,
+      "hit_rate": 1.0,
+      "cache_path": "C:\\Users\\Mu'adz Abdulloh\\Documents\\UNESA\\Machine Learning\\tugas\\finalML\\artifacts\\fina17\\embedding_cache.safetensors"
+    },
+    "per_id_answers": [
+      {
+        "id": "5a7db0915542990b8f503a30",
+        "type": "bridge",
+        "gold": "Karl Marx",
+        "recreate_bm25": "Karl Marx",
+        "hybrid_rrf": "Karl Marx",
+        "recreate_latency_ms": 772.42,
+        "hybrid_latency_ms": 759.15
+      },
+      {
+        "id": "5a8587dd5542997b5ce40000",
+        "type": "bridge",
+        "gold": "Total Nonstop Action Wrestling",
+        "recreate_bm25": "Raw",
+        "hybrid_rrf": "Raw",
+        "recreate_latency_ms": 644.56,
+        "hybrid_latency_ms": 650.76
+      },
+      {
+        "id": "5abf08985542997719eab625",
+        "type": "comparison",
+        "gold": "Magic Dirt",
+        "recreate_bm25": "Circus Diablo",
+        "hybrid_rrf": "Circus Diablo",
+        "recreate_latency_ms": 843.39,
+        "hybrid_latency_ms": 881.73
+      },
+      {
+        "id": "5a711ef85542994082a3e5ac",
+        "type": "comparison",
+        "gold": "Howard University Hospital",
+        "recreate_bm25": "Howard University Hospital",
+        "hybrid_rrf": "Howard University Hospital",
+        "recreate_latency_ms": 1240.23,
+        "hybrid_latency_ms": 1353.55
+      }
+    ]
+  },
+  "full_benchmark_status": {
+    "status": "queued_waiting_for_fina16_and_fina11",
+    "reason": "FINA-10 (recreate CLI), FINA-16 (recreate smoke gate), dan FINA-11 (benchmark utama 100 soal) belum masuk ke main saat pengukuran ini dijalankan. Sesuai urutan kerja FINA-17, run penuh multi-hop 100 soal diantrekan setelah FINA-16 lulus dan FINA-11 selesai agar angka latensi tetap konsisten.",
+    "next_command_after_fina11": "python scripts/run_hybrid_eval.py --action full-multihop --dataset data/hotpotqa/eval_input.jsonl --ids data/hotpotqa/eval_ids.json --gold data/hotpotqa/eval_gold.jsonl --output outputs/fina17-hybrid-eval.jsonl --recreate-trace <path-to-fina11-recreate-eval.jsonl> --report-json docs/hybrid-vs-recreate-eval.json"
+  }
+}

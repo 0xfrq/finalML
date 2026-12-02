@@ -8,6 +8,8 @@ from .contracts import Mode, Passage, QuestionInput, TraceRecord
 
 Processor = Callable[[QuestionInput, TraceRecord], None]
 
+_REQUIRED_PASSAGE_KEYS = frozenset(Passage.__required_keys__)
+
 def load_ids(path: Path) -> list[str]:
     ids = json.loads(path.read_text(encoding="utf-8-sig"))
     if not isinstance(ids, list) or not ids:
@@ -46,12 +48,30 @@ def validate_question(row: dict[str, object]) -> QuestionInput:
     candidates = row["candidates"]
     if not isinstance(candidates, list):
         raise ValueError("candidates must be a list")
-    for passage in candidates: 
-        if not isinstance(passage, dict) or passage.keys() != Passage.__required_keys__:
+
+    normalized: list[Passage] = []
+    for passage in candidates:
+        if not isinstance(passage, dict) or not _REQUIRED_PASSAGE_KEYS <= passage.keys():
             raise ValueError("each candidate must have title, text and score")
-        if not isinstance(passage["title"], str) or not isinstance(passage["text"], str):
+        title = passage["title"]
+        text = passage["text"]
+        score = passage["score"]
+        if not isinstance(title, str) or not isinstance(text, str):
             raise ValueError("passage title and text must be strings")
-    return cast(QuestionInput, row)
+        if score is not None and not isinstance(score, (int, float)):
+            raise ValueError("passage score must be a number or null")
+        normalized.append({"title": title, "text": text, "score": score})
+
+    # Datasets may carry extra fields such as ``sentences``; the contract only
+    # consumes title, text, and score, so downstream code gets a clean record.
+    return cast(
+        QuestionInput,
+        {
+            "id": row["id"],
+            "question": question,
+            "candidates": normalized,
+        },
+    )
 
 
 def run_question(

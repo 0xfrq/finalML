@@ -8,6 +8,8 @@ single-pass pada 100 soal HotpotQA dev FullWiki.
 [Panduan demo bridge dan comparison](docs/DEMO.md) ·
 [Laporan hasil](docs/REPORT.md)
 
+[Eksperimen benchmark recreate GPU dan langkah rerun](docs/RECREATE_BENCHMARK_TUNING.md)
+
 ## Setup di Windows
 
 Jalankan dari root repo dengan Python 3.12.

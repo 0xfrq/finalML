@@ -1,0 +1,171 @@
+{
+  "n": 100,
+  "routes_with_both_hops": 93,
+  "complete_hop_predicted_types": {
+    "bridge": 73,
+    "comparison": 20
+  },
+  "decision_counts": {
+    "agreement": 43,
+    "original_selected": 46,
+    "not_used": 7,
+    "hop_supported": 4
+  },
+  "metrics": {
+    "archived_baseline": {
+      "overall": {
+        "n": 100,
+        "em": 27.0,
+        "f1": 40.07,
+        "failed": 0,
+        "median_latency_ms": 98.21
+      },
+      "bridge": {
+        "n": 80,
+        "em": 21.25,
+        "f1": 36.96,
+        "failed": 0,
+        "median_latency_ms": 98.21
+      },
+      "comparison": {
+        "n": 20,
+        "em": 50.0,
+        "f1": 52.5,
+        "failed": 0,
+        "median_latency_ms": 99.19
+      }
+    },
+    "archived_recreate": {
+      "overall": {
+        "n": 100,
+        "em": 19.0,
+        "f1": 31.66,
+        "failed": 1,
+        "median_latency_ms": 2881.32
+      },
+      "bridge": {
+        "n": 80,
+        "em": 12.5,
+        "f1": 27.08,
+        "failed": 1,
+        "median_latency_ms": 2808.35
+      },
+      "comparison": {
+        "n": 20,
+        "em": 45.0,
+        "f1": 50.0,
+        "failed": 0,
+        "median_latency_ms": 3236.87
+      }
+    },
+    "gpu_baseline": {
+      "overall": {
+        "n": 100,
+        "em": 37.0,
+        "f1": 47.19,
+        "failed": 0,
+        "median_latency_ms": 540.59
+      },
+      "bridge": {
+        "n": 80,
+        "em": 30.0,
+        "f1": 41.41,
+        "failed": 0,
+        "median_latency_ms": 547.85
+      },
+      "comparison": {
+        "n": 20,
+        "em": 65.0,
+        "f1": 70.33,
+        "failed": 0,
+        "median_latency_ms": 488.84
+      }
+    },
+    "gpu_recreate": {
+      "overall": {
+        "n": 100,
+        "em": 35.0,
+        "f1": 45.23,
+        "failed": 0,
+        "median_latency_ms": 2439.31
+      },
+      "bridge": {
+        "n": 80,
+        "em": 27.5,
+        "f1": 38.96,
+        "failed": 0,
+        "median_latency_ms": 2456.61
+      },
+      "comparison": {
+        "n": 20,
+        "em": 65.0,
+        "f1": 70.33,
+        "failed": 0,
+        "median_latency_ms": 2361.21
+      }
+    }
+  },
+  "latency_and_status": {
+    "archived_baseline": {
+      "statuses": {
+        "ok": 100
+      },
+      "p50_ms": 98.21,
+      "p95_ms": 209.78
+    },
+    "archived_recreate": {
+      "statuses": {
+        "ok": 60,
+        "fallback": 40
+      },
+      "p50_ms": 2881.32,
+      "p95_ms": 7385.05
+    },
+    "gpu_baseline": {
+      "statuses": {
+        "ok": 100
+      },
+      "p50_ms": 540.59,
+      "p95_ms": 707.86
+    },
+    "gpu_recreate": {
+      "statuses": {
+        "ok": 93,
+        "fallback": 7
+      },
+      "p50_ms": 2439.31,
+      "p95_ms": 3820.26
+    }
+  },
+  "anchored_answer_projection": {
+    "overall": {
+      "n": 100,
+      "em": 26.0,
+      "f1": 35.91,
+      "failed": 0,
+      "median_latency_ms": null
+    },
+    "bridge": {
+      "n": 80,
+      "em": 22.5,
+      "f1": 32.15,
+      "failed": 0,
+      "median_latency_ms": null
+    },
+    "comparison": {
+      "n": 20,
+      "em": 40.0,
+      "f1": 50.94,
+      "failed": 0,
+      "median_latency_ms": null
+    }
+  },
+  "archived_baseline_delta_pp": {
+    "em": 8.0,
+    "f1": 5.16
+  },
+  "gpu_baseline_delta_pp": {
+    "em": -2.0,
+    "f1": -1.96
+  }
+}

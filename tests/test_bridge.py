@@ -273,6 +273,30 @@ class TestTraceAndRunner(unittest.TestCase):
         self.assertEqual(trace["answer"], "The Great American Bash")
         self.assertEqual(trace["predicted_type"], "bridge")
 
+    def test_runner_preserves_fallback_status_and_reason(self):
+        row = {
+            "id": "case-3",
+            "question": QUESTION,
+            "candidates": PASSAGES,
+        }
+        retriever = FakeRetriever({Q1: [], QUESTION: []})
+        reader = FakeReader({Q1: None, QUESTION: "baseline answer"})
+        trace = run_question(
+            "case-3",
+            "recreate",
+            row,
+            make_bridge_processor(Q1, Q2, retrieve_fn=retriever, read_fn=reader),
+        )
+
+        self.assertEqual(trace["status"], "fallback")
+        self.assertIn("hop1", trace["reason"] or "")
+        self.assertEqual(trace["answer"], "baseline answer")
+        self.assertEqual(trace["subquestions"], [Q1, Q2])
+        self.assertEqual(
+            [step["stage"] for step in trace["retrievals"]],
+            ["hop1", "original"],
+        )
+
     def test_runner_marks_processor_failure_as_error(self):
         row = {
             "id": "case-2",

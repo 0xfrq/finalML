@@ -1,8 +1,8 @@
 # Laporan Hasil dan Analisis Kesalahan — Reproduksi EffiChainQA (FINA-12)
 
-[Repositori FinalML](https://github.com/0xfrq/finalML) · [Panduan demo dan paket akhir](DEMO.md)
+[Repositori FinalML](https://github.com/0xfrq/finalML) · [Panduan demo dan paket akhir](DEMO.md) · [Benchmark GPU lanjutan](RECREATE_BENCHMARK_TUNING.md) · [Notebook workflow](../FinalML_Workflow.ipynb)
 
-Laporan ini menyajikan metodologi, diagram arsitektur, versi model dan konfigurasi data, tabel hasil benchmark utama (`FINA-11`), hasil verifikasi smoke (`FINA-16`), hasil eksperimen retrieval hybrid (`FINA-17`), konteks perbandingan terhadap **Tabel 5** paper asli EffiChainQA ([Roh, Kim, & Bae, 2024](https://doi.org/10.4218/etrij.2023-0355)), serta **bedah empat trace per tahap** (`2 bridge` dan `2 comparison`) dari classifier hingga reader.
+Laporan ini mencakup metodologi, benchmark historis FINA-11, benchmark GPU lanjutan pada 100 ID yang sama, verifikasi smoke FINA-16, dan eksperimen retrieval hybrid FINA-17. Empat trace historis dianalisis dari classifier hingga reader, dua bridge dan dua comparison. Hasil dibahas dalam konteks Tabel 5 paper EffiChainQA. [Roh, Kim, & Bae, 2024](https://doi.org/10.4218/etrij.2023-0355)
 
 Dokumen akademik lengkap dalam format LaTeX tersedia di [`revised-main.tex`](../revised-main.tex), dan seluruh angka pada laporan ini dapat ditelusuri langsung ke berkas konfigurasi, prediksi, trace, dan metrik di repositori `finalML`.
 
@@ -14,6 +14,7 @@ Dokumen akademik lengkap dalam format LaTeX tersedia di [`revised-main.tex`](../
 - **Hasil Utama (`FINA-11`, RTX 3050 6GB CUDA, $N = 100$, `exact_id_and_order_match = True`):**
   - `baseline` mencapai **EM 27,00%** dan **F1 40,07%** (`0` gagal, median latensi **98,21 ms**).
   - `recreate` mencapai **EM 19,00%** (**$-8,00$ pp**) dan **F1 31,66%** (**$-8,41$ pp**, `1` gagal setelah normalisasi, median latensi **2.881,32 ms** atau **~29,3×** lebih lambat), dengan `60` eksekusi multi-hop penuh (`status="ok"`) dan `40` fallback ke pertanyaan asli (`status="fallback"`).
+- **Benchmark GPU lanjutan (100 ID yang sama, RTX 2050 4 GB):** Recreate dengan Qwen2.5 3B dan pemilih jawaban mencapai **EM 35,00% dan F1 45,23%**, dengan 93 jalur multi-hop lengkap dan 7 fallback. Baseline dengan reader dan perangkat yang sama mencapai **EM 37,00% dan F1 47,19%**. Defisit masing-masing **2,00 dan 1,96 poin persentase**. Median latensi adalah 540,59 ms untuk baseline dan 2.439,31 ms untuk recreate. [Hasil dan artefak lengkap](RECREATE_BENCHMARK_TUNING.md)
 - **Verifikasi Smoke (`FINA-16`, CPU, $N = 10$):** Baseline dan recreate v1 mencapai **EM/F1 30,00%/30,00%**. Recreate v1 memiliki `3 ok` dan `7 fallback`. Konfigurasi v2 menyelesaikan `10 ok` dengan **EM/F1 20,00%/20,00%**. Ketiga run menghasilkan jawaban pada seluruh ID. [Hasil tuning dan uji terpisah](RECREATE_TUNING.md)
 - **Eksperimen Retrieval Hybrid Opsional (`FINA-17`, BM25 + MiniLM RRF $k=60$):** Meningkatkan Recall@5 pada `smoke` dari **50,00% -> 70,00%** (`+20,00 pp`) dan pada `eval` 100 soal dari **51,50% -> 54,50%** (`+3,00 pp`), serta menaikkan EM/F1 single-pass `smoke` dari **30,00% -> 40,00%** (`+56,54 ms`). Evaluasi multi-hop penuh 100 soal dicatat sebagai eksperimen lanjutan siap pakai.
 - **Referensi Paper ([Roh et al., 2024, Tabel 5](https://doi.org/10.4218/etrij.2023-0355)):** Paper melaporkan **EM 44,34** (konfigurasi terbaik dengan decomposer ChatGPT, mis. `BERT–ChatGPT–DuoG`) dan **EM 34,28** (konfigurasi tanpa LLM `BERT–ONUS+L–UniG` dengan reader T5 770M) pada 7.405 soal dev dengan korpus ~37 juta paragraf Wikipedia. Perbedaan korpus, kapasitas model, dan ukuran subset membuat angka tidak dibandingkan langsung, namun selisih 10,06 poin di paper asli sejalan dengan temuan kami bahwa kualitas dekomposer dan kapasitas reader menentukan apakah multi-hop membantu atau justru memicu propagasi kesalahan.
@@ -21,6 +22,13 @@ Dokumen akademik lengkap dalam format LaTeX tersedia di [`revised-main.tex`](../
 ---
 
 ## 2. Metode, Diagram Arsitektur, Model, & Konfigurasi Data
+
+FLAN-T5-small dan Qwen memakai bobot pralatih yang dirilis publik. Proyek
+menyesuaikan prompt, aturan, dan alur inferensi tanpa melatih ulang bobot
+model generatif. Pelatihan proyek dilakukan pada classifier TF-IDF dan
+regresi logistik untuk label bridge/comparison. Model-card FLAN-T5-small dan
+Qwen2.5 1.5B mencantumkan Apache 2.0. Qwen2.5 3B memakai Qwen Research License.
+[FLAN-T5-small](https://huggingface.co/google/flan-t5-small) · [Qwen2.5 1.5B](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct) · [Qwen2.5 3B](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct)
 
 ### 2.1 Diagram Arsitektur Pipeline
 
@@ -108,7 +116,7 @@ recreate menjadi 20,00%/20,00%. Perintah rerun v2 ada di [README](../README.md#v
 Panduan demo memilih dua trace dari run v2 dan menunjukkan subsoal, bukti, hint,
 dan jawaban akhir. [Panduan demo](DEMO.md)
 
-### 3.2 Benchmark Utama pada 100 Soal Terkunci (`FINA-11`, RTX 3050 CUDA)
+### 3.2 Benchmark Historis pada 100 Soal Terkunci (`FINA-11`, RTX 3050 CUDA)
 
 Sumber: [`fina11-baseline-eval.jsonl`](../outputs/fina11-baseline-eval.jsonl), [`fina11-recreate-eval.jsonl`](../outputs/fina11-recreate-eval.jsonl), [`fina11-preds-baseline.jsonl`](../outputs/fina11-preds-baseline.jsonl), [`fina11-preds-recreate.jsonl`](../outputs/fina11-preds-recreate.jsonl), dan [`fina11-benchmark.json`](fina11-benchmark.json). Kesamaan daftar serta urutan 100 ID telah diverifikasi (`exact_id_and_order_match = True`).
 
@@ -166,6 +174,34 @@ Sumber: [`hybrid-smoke.json`](hybrid-smoke.json), [`HYBRID.md`](HYBRID.md), [`hy
 | **Multi-Hop Terkontrol (4 ID smoke)** | 50,00% EM/F1 | — | **50,00% EM/F1** | **+0,00 pp**, latensi **+12,53 ms** (cache hit 100% / 1.092 passage) |
 
 Evaluasi hybrid multi-hop penuh pada 100 soal `eval` belum dijalankan dan dicatat sebagai eksperimen lanjutan siap pakai menggunakan [`scripts/run_hybrid_eval.py`](../scripts/run_hybrid_eval.py) terhadap trace acuan [`outputs/fina11-recreate-eval.jsonl`](../outputs/fina11-recreate-eval.jsonl).
+
+### 3.5 Benchmark GPU lanjutan dengan pemilihan jawaban berbasis bukti
+
+Kedua mode memakai Qwen2.5 3B Q4_K_M di RTX 2050 4 GB melalui Ollama 0.40.6
+dan kandidat FullWiki yang sama. Recreate memvalidasi `q1` dan `q2`, menjalankan
+kedua hop, lalu membaca kembali bukti pertanyaan asli untuk membandingkan dua
+kandidat jawaban. Konfigurasi dipilih pada 20 ID pengembangan di luar smoke
+dan FINA-11, lalu dikunci pada `afa4939` sebelum menilai 100 ID FINA-11.
+
+| Mode | N | EM | F1 | Kosong/gagal | p50 (ms) | p95 (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Baseline GPU | 100 | 37,00% | 47,19% | 0 | 540,59 | 707,86 |
+| Recreate GPU | 100 | 35,00% | 45,23% | 0 | 2.439,31 | 3.820,26 |
+
+Pada 80 soal bridge, baseline memperoleh EM/F1 30,00%/41,41% dan recreate
+27,50%/38,96%. Pada 20 soal comparison, keduanya memperoleh 65,00%/70,33%.
+Recreate mencatat 43 kesepakatan antara kandidat, 46 pilihan jawaban dari bukti
+pertanyaan asli, 4 pilihan jawaban yang didukung passage baru hasil hop, dan
+7 fallback. Jika skor dihitung dari kandidat multi-hop sebelum pemilihan,
+dengan jawaban fallback untuk tujuh soal tersebut, EM/F1 menjadi
+26,00%/35,91%. Karena itu skor 35,00%/45,23% berlaku untuk pipeline dengan
+pemilihan jawaban. Median latensinya 4,51 kali baseline sepadan.
+
+Skor recreate GPU juga melebihi baseline historis sebesar 8,00 poin EM dan
+5,16 poin F1. Perbandingan historis mencakup perubahan model, prosedur, dan
+perangkat, sehingga hasilnya tidak mengisolasi kontribusi dekomposisi atau
+GPU. Bedah trace di bagian berikut merujuk pada run historis FINA-11.
+[Perintah rerun, trace, dan keputusan per ID](RECREATE_BENCHMARK_TUNING.md)
 
 ---
 
@@ -266,8 +302,10 @@ Setiap angka dan klaim pada laporan ini terhubung langsung ke berkas berikut di 
 | **Prediksi Benchmark 100 Soal (`FINA-11`)** | [`outputs/fina11-preds-baseline.jsonl`](../outputs/fina11-preds-baseline.jsonl), [`outputs/fina11-preds-recreate.jsonl`](../outputs/fina11-preds-recreate.jsonl) | Prediksi per ID (`_id`, `prediction`, `failed`, `status`, `latency_ms`) untuk evaluasi scorer. |
 | **Trace Lengkap 100 Soal (`FINA-11`)** | [`outputs/fina11-baseline-eval.jsonl`](../outputs/fina11-baseline-eval.jsonl), [`outputs/fina11-recreate-eval.jsonl`](../outputs/fina11-recreate-eval.jsonl) | 100 `TraceRecord` lengkap per mode; sumber bedah 4 trace (Bagian 4) dan audit 100 soal (Bagian 5). |
 | **Tabel Metrik & Diagnostik (`FINA-11`)** | [`docs/fina11-benchmark.json`](fina11-benchmark.json), [`docs/BENCHMARK.md`](BENCHMARK.md), [`scripts/run_fina11_benchmark.py`](../scripts/run_fina11_benchmark.py) | EM 27,00% vs 19,00%, F1 40,07% vs 31,66%, median latensi 98,21 ms vs 2.881,32 ms, `--intersection` $N=99$. |
+| **Benchmark GPU lanjutan** | [Konfigurasi, ID, trace, keputusan, metrik, dan rerun](RECREATE_BENCHMARK_TUNING.md) | 100 ID FINA-11, Qwen2.5 3B di RTX 2050, EM/F1 37,00%/47,19% baseline dan 35,00%/45,23% recreate. |
 | **Trace Verifikasi Smoke (`FINA-16`)** | [baseline](../outputs/fina16-baseline-verified.jsonl), [recreate v1](../outputs/fina16-recreate-smoke.jsonl), [recreate v2](../outputs/recreate-tuning-smoke.jsonl), [checker](../scripts/check_smoke_traces.py) | Perbandingan smoke historis dan tuning v2 pada 10 ID yang sama. |
 | **Demo (`FINA-18`)** | [Panduan dan paket akhir](DEMO.md), [daftar ID demo](../fixtures/fina18-demo-ids.json) | Satu bridge dan satu comparison, dengan prosedur rerun dan trace tersimpan. |
+| **Notebook** | [Workflow lengkap](../FinalML_Workflow.ipynb) | Persiapan data, pelatihan classifier opsional, fixture, benchmark, scorer, dan demo. |
 | **Hasil Retrieval Hybrid (`FINA-17`)** | [`docs/hybrid-smoke.json`](hybrid-smoke.json), [`docs/HYBRID.md`](HYBRID.md), [`outputs/fina17-baseline-bm25-smoke.jsonl`](../outputs/fina17-baseline-bm25-smoke.jsonl), [`outputs/fina17-baseline-hybrid-smoke.jsonl`](../outputs/fina17-baseline-hybrid-smoke.jsonl), [`outputs/fina17-multihop-recreate-4ids.jsonl`](../outputs/fina17-multihop-recreate-4ids.jsonl), [`outputs/fina17-multihop-hybrid-4ids.jsonl`](../outputs/fina17-multihop-hybrid-4ids.jsonl), [`scripts/run_hybrid_eval.py`](../scripts/run_hybrid_eval.py) | Recall@5 eval 51,50% -> 54,50%, single-pass smoke EM 30,00% -> 40,00%, cache 1.092 passage (`100%` hit). |
 | **Evaluator Resmi** | [`eval/scorer.py`](../eval/scorer.py) | Perhitungan EM, F1, `Empty/Failed`, dan median latency sesuai normalisasi resmi HotpotQA. |
 

@@ -18,6 +18,8 @@
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
 \usepackage[hidelinks]{hyperref}
+\newcommand{\gpubenchmark}{\href{https://github.com/0xfrq/finalML/blob/main/docs/RECREATE\_BENCHMARK\_TUNING.md}{panduan benchmark GPU}}
+\newcommand{\workflownotebook}{\href{https://github.com/0xfrq/finalML/blob/main/FinalML\_Workflow.ipynb}{notebook Jupyter FinalML}}
 
 \onehalfspacing
 \setlength{\parindent}{1.27cm}
@@ -112,7 +114,7 @@ UNIVERSITAS NEGERI SURABAYA\par}
 \noindent Muhammad Fariq Faqih, Mu'adz Abdulloh, Soaloon Benedictus Yogi. \textbf{Reproduksi EffiChainQA untuk Open-Domain Question Answering: Perbandingan Pipeline Multi-Hop dan Baseline Single-Pass pada Dataset HotpotQA}. Laporan Tugas Akhir Mata Kuliah Machine Learning, Program Studi Teknik Informatika, Fakultas Teknik, Universitas Negeri Surabaya, 2026.
 
 \vspace{0.6cm}
-\noindent Penelitian ini mereproduksi alur EffiChainQA untuk pertanyaan multi-hop pada HotpotQA dev FullWiki. Pipeline \textit{recreate} menggunakan classifier TF-IDF dan regresi logistik, dekomposer pertanyaan, serta RecomposeNet. Kedua mode memakai kandidat passage per soal, BM25 top-5, dan reader FLAN-T5-small dengan batas konteks 400 token. Baseline single-pass melakukan satu pencarian dan pembacaan dari pertanyaan asli. Pada benchmark FINA-11 (100 soal, GPU RTX 3050 6 GB), baseline mencapai Exact Match (EM) 27,00\% dan F1 40,07\% dengan median latensi 98,21 ms. Recreate dengan Qwen2.5-1.5B-Instruct dan prompt v1 mencapai EM 19,00\% dan F1 31,66\% dengan median 2.881,32 ms. Sebanyak 40 fallback mengembalikan jawaban baseline. Eksperimen tuning menambahkan aturan dekomposisi dan prompt v2. Pada 10 soal smoke yang dipakai untuk tuning, jumlah jalur multi-hop yang selesai naik dari 3 menjadi 10, sedangkan EM dan F1 turun dari 30,00\% menjadi 20,00\%. Pada 10 soal terpisah dari smoke, versi tuning menyelesaikan seluruh jalur dan mencapai EM 20,00\% serta F1 28,00\%. Retrieval hybrid BM25--MiniLM menaikkan Recall@5 judul bukti dari 51,50\% menjadi 54,50\% pada 100 soal evaluasi dan menaikkan EM serta F1 single-pass pada smoke dari 30,00\% menjadi 40,00\%. Hasil QA versi tuning dan hybrid multi-hop tersedia dalam pengujian berskala kecil.
+\noindent Penelitian ini membandingkan baseline \textit{single-pass} dengan reproduksi EffiChainQA pada 100 soal HotpotQA dev FullWiki. Pipeline \textit{recreate} memakai classifier TF-IDF dan regresi logistik, dekomposisi pertanyaan, dan RecomposeNet. Pada benchmark historis FINA-11 di RTX 3050 dengan FLAN-T5-small, baseline mencapai EM 27,00\% dan F1 40,07\%, sedangkan recreate mencapai 19,00\% dan 31,66\%. Tuning dekomposer pada 10 soal smoke menaikkan penyelesaian multi-hop dari 3 menjadi 10, dengan EM dan F1 turun menjadi 20,00\%. Pada eksperimen lanjutan dengan Qwen2.5 3B Q4\_K\_M di RTX 2050, kedua mode memakai reader, BM25 top-5, dan kandidat per soal yang sama. Baseline mencapai EM 37,00\% dan F1 47,19\%. Recreate dengan pemilih jawaban berbasis bukti mencapai EM 35,00\% dan F1 45,23\%, dengan 93 jalur multi-hop lengkap, tujuh fallback, dan tanpa prediksi kosong atau gagal. Selisih dari baseline sepadan adalah 2,00 poin persentase EM dan 1,96 poin F1. Median latensi adalah 540,59 ms untuk baseline dan 2.439,31 ms untuk recreate. Eksperimen retrieval hybrid terpisah menaikkan Recall@5 judul bukti dari 51,50\% menjadi 54,50\% pada 100 soal.
 
 \vspace{0.5cm}
 \noindent\textbf{Kata kunci:} open-domain question answering, multi-hop, EffiChainQA, HotpotQA, small language model, retrieval.
@@ -122,11 +124,13 @@ UNIVERSITAS NEGERI SURABAYA\par}
 
 \noindent\textbf{Panduan demo dan paket akhir:} \href{https://github.com/0xfrq/finalML/blob/main/docs/DEMO.md}{\texttt{docs/DEMO.md}}
 
+\noindent\textbf{Eksperimen dan reproduksi:} \gpubenchmark{} dan \workflownotebook.
+
 \clearpage
 
 \chapter*{ABSTRACT}
 \addcontentsline{toc}{chapter}{ABSTRACT}
-\noindent This study reproduces the EffiChainQA workflow for multi-hop questions on HotpotQA dev FullWiki. The \textit{recreate} pipeline uses a TF-IDF logistic regression classifier, a question decomposer, and RecomposeNet. Both modes use per-question candidate passages, top-five BM25 retrieval, and a FLAN-T5-small reader with a 400-token context budget. The single-pass baseline retrieves and reads once using the original question. On the 100-question FINA-11 benchmark on an RTX 3050 6 GB laptop GPU, baseline reached 27.00\% Exact Match (EM) and 40.07\% F1 with a median latency of 98.21 ms. Recreate with Qwen2.5-1.5B-Instruct and v1 prompts reached 19.00\% EM and 31.66\% F1 with a median of 2,881.32 ms. All 40 fallbacks returned the baseline answer. A tuning experiment added decomposition rules and v2 prompts. On the 10 smoke questions used for tuning, completed multi-hop routes increased from 3 to 10, while EM and F1 dropped from 30.00\% to 20.00\%. On 10 questions separate from the smoke set, tuned recreate completed every route and scored 20.00\% EM and 28.00\% F1. Hybrid BM25--MiniLM retrieval raised supporting-title Recall@5 from 51.50\% to 54.50\% on the 100 evaluation questions, and increased single-pass smoke EM and F1 from 30.00\% to 40.00\%. QA results for tuned recreate and hybrid multi-hop come from small-scale evaluations.
+\noindent This study compares a single-pass baseline with an EffiChainQA reproduction on 100 HotpotQA dev FullWiki questions. The \textit{recreate} pipeline uses a TF-IDF logistic regression classifier, question decomposition, and RecomposeNet. In the historical FINA-11 run on an RTX 3050 with FLAN-T5-small, baseline achieved 27.00\% Exact Match (EM) and 40.07\% F1, while recreate achieved 19.00\% and 31.66\%. Decomposer tuning increased multi-hop completion on the ten-question smoke set from three to ten while EM and F1 fell to 20.00\%. A follow-up experiment ran Qwen2.5 3B Q4\_K\_M on an RTX 2050 with the same reader, top-five BM25 retrieval, and per-question candidates in both modes. Baseline achieved 37.00\% EM and 47.19\% F1. Recreate with evidence-based answer selection achieved 35.00\% EM and 45.23\% F1, with 93 complete multi-hop routes, seven fallbacks, and no empty or failed predictions. The gaps from the matched baseline were 2.00 percentage points in EM and 1.96 in F1. Median latency was 540.59 ms for baseline and 2,439.31 ms for recreate. A separate hybrid retrieval experiment increased supporting-title Recall@5 from 51.50\% to 54.50\% on the 100 questions.
 
 \vspace{0.5cm}
 \noindent\textbf{Keywords:} open-domain question answering, multi-hop, EffiChainQA, HotpotQA, small language model, retrieval.
@@ -172,7 +176,7 @@ Paper EffiChainQA melaporkan Exact Match (EM) sebesar 44,34 untuk konfigurasi BE
 
 Reproduksi paper tersebut tidak dapat dilakukan secara identik dalam lingkungan tugas kuliah yang terbatas. Paper menggunakan dump Wikipedia Desember 2021 yang menghasilkan sekitar 37 juta paragraf, retriever Contriever--ATLAS--NQ, reader EviQA dan FiD, serta decomposer ONUS+L yang dilatih dengan data sintetis dari ChatGPT. Menyediakan seluruh komponen tersebut membutuhkan sumber daya komputasi, penyimpanan, dan waktu yang jauh melampaui kapasitas sprint tugas. Oleh karena itu, diperlukan reproduksi konseptual yang mempertahankan gagasan utama alur, tetapi mengganti komponen dengan model kecil yang dapat dijalankan pada CPU.
 
-Implementasi awal memakai classifier TF-IDF dan regresi logistik, dekomposer Qwen2.5-1.5B-Instruct, BM25, dan FLAN-T5-small. Benchmark utama membandingkan baseline single-pass dengan recreate pada 100 soal menggunakan daftar kandidat, top-$k$, dan batas konteks reader yang sama. Eksperimen lanjutan menguji retrieval hybrid dan menilai apakah tuning dekomposer dapat meningkatkan jumlah soal yang menyelesaikan jalur multi-hop.
+Implementasi awal memakai classifier TF-IDF dan regresi logistik, dekomposer Qwen2.5-1.5B-Instruct, BM25, dan FLAN-T5-small. Benchmark historis membandingkan baseline single-pass dengan recreate pada 100 soal menggunakan daftar kandidat, top-$k$, dan batas konteks reader yang sama. Eksperimen lanjutan menguji retrieval hybrid, tuning dekomposer, serta pemilihan jawaban berbasis bukti pada 100 ID yang sama dengan Qwen2.5 3B.
 
 \section{Rumusan Masalah}
 Berdasarkan latar belakang di atas, rumusan masalah laporan ini adalah sebagai berikut.
@@ -207,6 +211,7 @@ Agar pembahasan tetap terarah, penelitian ini dibatasi pada hal-hal berikut.
   \item Sistem hanya menangani tipe bridge dan comparison dalam bahasa Inggris. Metrik utama adalah Exact Match dan token F1; latensi dilaporkan sebagai metrik pendukung.
   \item Benchmark utama membandingkan baseline dan recreate sebelum tuning pada 100 soal dengan GPU laptop NVIDIA GeForce RTX 3050 6 GB. Evaluasi hybrid mencakup Recall@5 pada 10 soal smoke dan 100 soal eval, QA single-pass pada 10 soal smoke, serta QA multi-hop dengan dekomposisi tetap pada empat soal smoke.
   \item Evaluasi tuning dekomposer mencakup 10 soal smoke yang dipakai selama pengembangan dan 10 soal uji yang terpisah dari smoke. Soal uji tersebut berasal dari himpunan eval 100 soal.
+  \item Benchmark GPU lanjutan memakai 20 soal pengembangan di luar smoke dan eval, lalu mengevaluasi kedua mode pada 100 ID FINA-11 di RTX 2050 4 GB. Konfigurasi dipilih sebelum mengevaluasi 100 ID tersebut.
 \end{enumerate}
 
 \section{Sistematika Penulisan}
@@ -407,7 +412,7 @@ Retriever menggunakan BM25Okapi dengan $k_1=1.5$ dan $b=0.75$ \cite{robertson200
 Implementasi BM25 menggunakan tokenisasi sederhana pada judul dan teks, IDF non-negatif, deduplikasi passage identik, dan tie-breaker berdasarkan indeks asli. Pemilihan algoritma ini didasarkan pada determinisme dan kemudahan reproduksi. Kelemahannya, BM25 tidak menangkap kemiripan semantik. Oleh karena itu, penelitian ini juga menguji retrieval hybrid sebagai eksperimen opsional pada Bab IV.
 
 \section{Reader FLAN-T5-small}
-Reader menggunakan \texttt{google/flan-t5-small} dengan revisi yang dikunci, yaitu \texttt{0fc9ddf78a1e988dac52e2dac162b0ede4fd74ab}. Model memiliki sekitar 77 juta parameter dan dijalankan dalam mode evaluasi dengan presisi \texttt{float32} pada CPU (saat uji smoke) maupun GPU CUDA (saat benchmark 100 soal). Prompt reader memuat instruksi singkat, blok konteks, petunjuk pendukung jika tersedia, pertanyaan, dan penanda \texttt{Answer:}. Prompt dirancang agar model menghasilkan frasa jawaban singkat yang sesuai dengan evaluasi EM.
+Reader pada smoke dan benchmark historis menggunakan \texttt{google/flan-t5-small} dengan revisi yang dikunci, yaitu \texttt{0fc9ddf78a1e988dac52e2dac162b0ede4fd74ab}. Model memiliki sekitar 77 juta parameter dan dijalankan dalam mode evaluasi dengan presisi \texttt{float32} pada CPU (saat uji smoke) maupun GPU CUDA (saat FINA-11). Prompt reader memuat instruksi singkat, blok konteks, petunjuk pendukung jika tersedia, pertanyaan, dan penanda \texttt{Answer:}. Prompt dirancang agar model menghasilkan frasa jawaban singkat yang sesuai dengan evaluasi EM.
 
 Parameter inferensi yang digunakan adalah \texttt{max\_context\_tokens=400}, \texttt{max\_input\_tokens=512}, \texttt{max\_new\_tokens=16}, \texttt{num\_beams=1}, dan \texttt{do\_sample=false}. Reader memangkas blok konteks lebih dahulu, lalu menerapkan batas 512 token pada prompt lengkap. Reader mengembalikan \texttt{None} jika pertanyaan atau konteks kosong, atau jika keluaran yang telah dibersihkan kosong atau persis sama dengan salah satu penanda \texttt{unanswerable}, \texttt{unknown}, atau \texttt{n/a}. Pada hop pertama bridge, jawaban yang tidak dapat dipakai memicu fallback ke pertanyaan asli. Pada pembacaan akhir, jawaban kosong dapat menghasilkan status \texttt{error}.
 
@@ -428,8 +433,12 @@ Benchmark FINA-11 memuat ketiga model sebelum pencatatan latensi per soal. Basel
 
 Tuning dekomposer berangkat dari \texttt{e70a744}. Sepuluh soal FINA-16 digunakan untuk menyusun dan menguji aturan. Setelah kode dibekukan pada \texttt{9cf5893}, uji terpisah mengambil lima ID pertama untuk setiap tipe gold dari urutan \texttt{eval\_ids.json}. Daftarnya disimpan di \texttt{fixtures/recreate-tuning-holdout-ids.json} sebelum inferensi. Kedua uji mencatat jumlah jalur multi-hop yang selesai, EM, F1, dan median latensi.
 
+Benchmark GPU lanjutan memakai model Qwen2.5 3B Q4\_K\_M, BM25 top-5, dan kandidat per soal yang sama di kedua mode. Recreate memvalidasi dua subsoal, melakukan retrieval dan reading per rute, lalu membandingkan kandidat jawaban multi-hop dengan kandidat dari bukti pertanyaan asli. Pada konflik, kandidat multi-hop dipilih jika muncul sebagai frasa pendek dalam passage tambahan dan kandidat lain tidak muncul di bukti asli. Konfigurasi dipilih pada 20 ID FullWiki yang terpisah dari smoke dan FINA-11. Kode dikunci pada \texttt{afa4939} sebelum baseline dan recreate dinilai pada 100 ID FINA-11.
+
+Bobot FLAN-T5-small dan Qwen dipakai dari rilis pralatih tanpa \textit{fine-tuning} pada proyek ini. Penyesuaian dilakukan pada prompt, aturan, dan alur inferensi. Pelatihan lokal dilakukan untuk classifier TF-IDF dan regresi logistik menggunakan label tipe pertanyaan.
+
 \section{Metrik dan Analisis}
-Metrik utama adalah Exact Match dan rata-rata token F1 per soal, dilaporkan sebagai persentase secara keseluruhan dan per tipe gold. Scorer juga menghitung jumlah prediksi kosong atau gagal dan median latensi per soal. Latensi smoke dari CLI dapat mencakup pemuatan model pada soal pertama. Model pada benchmark GPU dimuat sebelum pencatatan latensi per soal. Kedua pengujian menggunakan daftar ID masing-masing, sehingga selisih latensi antarpengujian tidak mengisolasi pengaruh perangkat.
+Metrik utama adalah Exact Match dan rata-rata token F1 per soal, dilaporkan sebagai persentase secara keseluruhan dan per tipe gold. Scorer juga menghitung jumlah prediksi kosong atau gagal dan median latensi per soal. Latensi smoke dari CLI dapat mencakup pemuatan model pada soal pertama. Benchmark GPU mencatat latensi setelah pemanasan model. Eksperimen lanjutan juga melaporkan persentil ke-95. Perbandingan waktu antarversi mencakup perbedaan model, konfigurasi, dan perangkat.
 
 Analisis kesalahan dilakukan dengan menelusuri trace. Untuk setiap prediksi yang salah, diperiksa tipe prediksi, subpertanyaan yang dihasilkan, judul passage pada setiap hop, jawaban perantara, dan status fallback. Kategori kesalahan yang digunakan adalah kesalahan klasifikasi, kegagalan dekomposisi, kegagalan retrieval, kesalahan reader, dan kesalahan penggabungan bukti. Kategori ini membantu menentukan apakah perbaikan harus difokuskan pada model, prompt, retriever, atau strategi konteks.
 
@@ -453,7 +462,8 @@ Classifier & TF-IDF unigram--bigram, regresi logistik, seed 42 \\
 Decomposer (FINA-11 dan FINA-16) & Qwen2.5-1.5B-Instruct (rev. \texttt{989aa798}), prompt v1, greedy, maks. 128 token baru \\
 Retriever & BM25Okapi, $k_1=1.5$, $b=0.75$, top-$k=5$ (opsional hybrid: MiniLM-L6-v2 + RRF $k=60$) \\
 Reader & FLAN-T5-small (rev. \texttt{0fc9ddf7}), konteks 400 token, input 512 token, jawaban 16 token \\
-Perangkat & CPU (\texttt{OMP\_NUM\_THREADS=4}) untuk smoke; NVIDIA GeForce RTX 3050 6GB Laptop GPU (CUDA 12.8) untuk benchmark 100 soal \\
+Perangkat & CPU (\texttt{OMP\_NUM\_THREADS=4}) untuk smoke dan NVIDIA GeForce RTX 3050 6 GB (CUDA 12.8) untuk FINA-11 \\
+Benchmark GPU lanjutan & RTX 2050 4 GB, Python 3.12.10, Ollama 0.40.6, Qwen2.5 3B Q4\_K\_M, konteks 3.072 token dan inferensi model 100\% di GPU \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -528,6 +538,8 @@ Trace FINA-11 & \texttt{outputs/fina11-baseline-eval.jsonl}, \texttt{outputs/fin
 Rekap FINA-11 & \texttt{docs/fina11-benchmark.json}, \texttt{docs/BENCHMARK.md} & Tabel \ref{tab:benchmark}, irisan $N=99$, dan diagnostik 100 soal \\
 Verifikasi FINA-16 & \texttt{outputs/fina16-baseline-verified.jsonl}, \texttt{outputs/fina16-recreate-smoke.jsonl} & Tabel \ref{tab:baselinesmoke} (smoke CPU 10 soal) \\
 Tuning dekomposer & \texttt{docs/RECREATE\_TUNING.md}, trace \texttt{outputs/recreate-tuning-*.jsonl} dan fixture ID uji & Tabel \ref{tab:tuning}, trace smoke dan uji terpisah \\
+Benchmark GPU lanjutan & \gpubenchmark, commit artefak \texttt{6554d1a} & Tabel \ref{tab:gputuning}, trace, keputusan per ID, dan perintah rerun \\
+Workflow Jupyter & \workflownotebook & Persiapan data, classifier, pipeline, scorer, benchmark, dan demo \\
 Hybrid FINA-17 & \texttt{docs/hybrid-smoke.json}, \texttt{docs/HYBRID.md}, trace \texttt{outputs/fina17-*.jsonl} & Recall@5, QA single-pass dan multi-hop terkontrol, serta statistik cache \\
 Laporan repositori & \texttt{docs/REPORT.md}, \texttt{revised-main.tex} & Laporan Markdown GitHub tertaut dan laporan akademik LaTeX \\
 \bottomrule
@@ -591,7 +603,7 @@ Tiga soal memiliki EM dan F1 sebesar 1, sedangkan tujuh soal lainnya memperoleh 
 
 Perbedaan EM antara bridge dan comparison pada smoke set, yaitu 20,00\% dan 40,00\%, tidak dapat ditafsirkan sebagai keunggulan comparison karena masing-masing split hanya berisi lima soal. Satu jawaban benar tambahan mengubah EM sebesar 20 poin persentase. Karena ukuran sampel kecil dan latensi CPU yang tinggi, pengujian utama dilanjutkan pada 100 soal evaluasi dengan akselerasi GPU laptop.
 
-\section{Hasil Benchmark 100 Soal}
+\section{Hasil Benchmark Historis FINA-11}
 Benchmark FINA-11 menggunakan recreate sebelum tuning dengan Qwen2.5-1.5B-Instruct dan prompt v1. Eksperimen dijalankan pada GPU laptop NVIDIA GeForce RTX 3050 6 GB dengan PyTorch 2.11.0+cu128. Reader berjalan pada CUDA dan perangkat dekomposer ditetapkan melalui \texttt{DECOMPOSER\_DEVICE=cuda}. Kedua mode memproses seluruh 100 soal dalam urutan yang sama dengan \texttt{data/hotpotqa/eval\_ids.json}. Rekap \texttt{docs/fina11-benchmark.json} mencatat \texttt{exact\_id\_and\_order\_match} bernilai benar. Total waktu eksekusi setelah model dimuat adalah 11,07 detik untuk baseline dan 341,22 detik untuk recreate. Tabel \ref{tab:benchmark} menyajikan metrik dari \texttt{eval/scorer.py}.
 
 \begin{table}[htbp]
@@ -649,7 +661,30 @@ Uji terpisah setelah tuning & 10 & 10 & 0 & 20,00 & 28,00 & 3.571,64 \\
 
 Kedua set setelah tuning menghasilkan sepuluh trace \texttt{ok} dengan pencarian \texttt{hop1}, \texttt{hop2}, dan \texttt{original}, judul bukti pada setiap tahap, serta jawaban perantara. Tidak ada trace \texttt{error} atau prediksi kosong pada tiga pengujian. Pada smoke, seluruh tujuh kasus yang sebelumnya fallback menyelesaikan multi-hop setelah tuning. Jumlah jawaban yang cocok persis dengan gold turun dari tiga menjadi dua. Median latensi smoke setelah tuning mencakup jalur berbasis aturan yang melewati generasi dekomposisi oleh model.
 
-Uji terpisah menunjukkan bahwa jalur model v2 juga dapat menyelesaikan multi-hop pada sampel tersebut, dengan EM 20,00\% dan F1 28,00\%. Kedua hasil tuning berlaku untuk set masing-masing. FINA-11 tetap menjadi benchmark 100 soal untuk konfigurasi v1.
+Uji terpisah menunjukkan bahwa jalur model v2 juga dapat menyelesaikan multi-hop pada sampel tersebut, dengan EM 20,00\% dan F1 28,00\%. Kedua hasil tuning berlaku untuk set masing-masing. FINA-11 mendokumentasikan benchmark 100 soal untuk konfigurasi v1. Eksperimen berikut mengevaluasi konfigurasi GPU yang berbeda pada 100 ID yang sama.
+
+\section{Benchmark GPU Lanjutan pada 100 Soal}
+Tabel \ref{tab:gputuning} memakai 100 ID dan urutan yang sama dengan FINA-11. Qwen2.5 3B Q4\_K\_M melayani reader di kedua mode melalui Ollama. Bukti kueri asli dipertahankan dan passage unik dari kedua hop dapat ditambahkan ke pembacaan akhir recreate. \texttt{ollama ps} mencatat model 100\% di GPU RTX 2050 sebelum dan sesudah run. \gpubenchmark{} menyediakan konfigurasi dan artefak per soal.
+
+\begin{table}[htbp]
+\centering
+\caption{Benchmark lanjutan pada RTX 2050 dengan reader Qwen2.5 3B}
+\label{tab:gputuning}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Mode & $N$ & EM (\%) & F1 (\%) & Kosong/gagal & p50 (ms) & p95 (ms) \\
+\midrule
+Baseline & 100 & 37,00 & 47,19 & 0 & 540,59 & 707,86 \\
+Recreate & 100 & 35,00 & 45,23 & 0 & 2.439,31 & 3.820,26 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Defisit terhadap baseline sepadan adalah 2,00 poin persentase EM dan 1,96 poin F1. Pada 80 soal bridge, baseline mencapai EM/F1 30,00\%/41,41\%, sedangkan recreate mencapai 27,50\%/38,96\%. Pada 20 soal comparison, keduanya mencapai 65,00\%/70,33\%. Median recreate 4,51 kali baseline sepadan karena pengukuran mencakup dekomposisi, kedua hop, serta pembacaan tambahan untuk memilih jawaban.
+
+Recreate menuntaskan 93 jalur multi-hop dengan bukti dan jawaban perantara, serta mencatat tujuh fallback dan nol error. Dari 93 jalur tersebut, kedua kandidat jawaban sepakat pada 43 soal. Pemilih mengambil kandidat dari bukti asli pada 46 soal dan kandidat yang didukung passage tambahan hasil hop pada empat soal. Penilaian kandidat multi-hop sebelum pemilihan, dengan jawaban fallback pada tujuh soal, menghasilkan EM 26,00\% dan F1 35,91\%. Skor 35,00\%/45,23\% berlaku untuk pipeline dengan pemilih jawaban.
+
+Dibanding baseline historis, recreate lanjutan lebih tinggi 8,00 poin persentase EM dan 5,16 poin F1. Perbandingan historis mencakup perubahan model reader dan perangkat. Perbandingan di Tabel \ref{tab:gputuning} memakai reader dan perangkat yang sama pada kedua mode.
 
 \section{Perbandingan dengan Paper}
 Tabel \ref{tab:perbandinganpaper} menempatkan hasil penelitian ini di samping angka referensi dari Tabel 5 paper EffiChainQA \cite{roh2024}, yakni 44,34 EM untuk konfigurasi terbaik berbasis ChatGPT (\texttt{BERT--ChatGPT--DuoG}) dan 34,28 EM untuk konfigurasi tanpa LLM (\texttt{BERT--ONUS+L--UniG}). Perbandingan ini bersifat kontekstual karena komponen model, korpus pencarian, dan ukuran subset evaluasi berbeda.
@@ -761,7 +796,7 @@ Cakupan retrieval dibatasi pada kandidat FullWiki yang disertakan per soal. Dari
 
 Benchmark menggunakan satu sampel 100 soal, termasuk 20 soal comparison. Satu jawaban benar tambahan pada kelompok comparison mengubah EM sebesar lima poin persentase. Uji signifikansi, interval kepercayaan, dan pengulangan dengan seed lain belum dilakukan. Latensi dilaporkan untuk perangkat dan prosedur pengukuran masing-masing.
 
-Soal smoke tuning dipakai saat menyusun aturan. Uji terpisah terdiri atas 10 soal dari himpunan eval FINA-11 dan terpisah dari smoke. Pengujian tuning juga mengubah aturan, prompt, dan pada uji terpisah model pembangkit serta perangkatnya. Hasil ini belum mengisolasi pengaruh tiap perubahan atau mengukur skor dan latensi versi tuning pada seluruh 100 soal.
+Soal smoke tuning dipakai saat menyusun aturan. Uji terpisah terdiri atas 10 soal dari himpunan eval FINA-11 dan terpisah dari smoke. Benchmark GPU lanjutan mengevaluasi 100 ID FINA-11 setelah pemilihan konfigurasi pada 20 ID terpisah. FINA-11 telah digunakan untuk analisis historis. Perubahan reader, penempatan bukti asli, dan pemilih jawaban membatasi atribusi peningkatan skor pada satu komponen. Penilaian kandidat sebelum pemilihan menunjukkan besarnya kontribusi pemilih terhadap skor akhir dalam run yang sama.
 
 Contoh dalam \texttt{effichainqa/prompts/decompose\_comparison.v1.txt} muncul verbatim pada satu soal eval, \texttt{5adc393f5542996e685252e7}. Dekomposer menerima pertanyaan dan pasangan subpertanyaan yang persis sama dalam prompt tersebut. Sebagai pemeriksaan sensitivitas, trace dinilai ulang pada 99 ID setelah mengeluarkan soal contoh dan tetap menghitung prediksi kosong. Baseline memperoleh EM 27,27\% dan F1 40,47\%, sementara recreate memperoleh EM 19,19\% dan F1 31,48\%. Tabel \ref{tab:benchmark} tetap melaporkan seluruh 100 soal sesuai daftar ID terkunci.
 
@@ -775,14 +810,15 @@ Berdasarkan perancangan, implementasi, dan hasil yang tersedia, dapat disimpulka
   \item Pada smoke CPU, kedua mode memberi sepuluh jawaban yang identik dan memperoleh EM serta F1 30,00\%. Recreate menjalankan multi-hop pada tiga soal dan fallback pada tujuh soal. Pada benchmark GPU, classifier mencapai akurasi rute 93,00\% terhadap tipe gold.
   \item Pada 100 soal benchmark GPU sebelum tuning, baseline mencapai EM 27,00\%, F1 40,07\%, dan median latensi 98,21 ms. Recreate mencapai EM 19,00\%, F1 31,66\%, dan median latensi 2.881,32 ms, dengan satu jawaban kosong setelah normalisasi. Baseline unggul delapan poin EM dan 8,41 poin F1. Median latensi recreate mencapai 29,3 kali median baseline.
   \item Seluruh fallback pada 40 soal benchmark menghasilkan jawaban yang sama dengan baseline. Pada 60 soal yang menjalankan multi-hop, tiga jawaban membaik secara parsial dan delapan kehilangan kecocokan persis. Satu dari tiga kasus yang membaik sudah muncul dalam prompt comparison. Penilaian ulang tanpa soal itu tetap menunjukkan EM dan F1 yang lebih tinggi pada baseline.
-  \item Tuning menaikkan jumlah jalur multi-hop yang selesai pada smoke dari 3/10 menjadi 10/10, sementara EM dan F1 masing-masing turun 10 poin persentase. Pada 10 soal terpisah, versi tuning juga menyelesaikan seluruh jalur dengan EM 20,00\% dan F1 28,00\%. Pengujian pada seluruh 100 soal diperlukan untuk mengukur dampak tuning pada benchmark utama.
+  \item Tuning menaikkan jumlah jalur multi-hop yang selesai pada smoke dari 3/10 menjadi 10/10, sementara EM dan F1 masing-masing turun 10 poin persentase. Pada 10 soal terpisah, konfigurasi tersebut menyelesaikan seluruh jalur dengan EM 20,00\% dan F1 28,00\%.
+  \item Benchmark lanjutan dengan reader Qwen2.5 3B di RTX 2050 memperkecil gap terhadap baseline sepadan menjadi 2,00 poin EM dan 1,96 poin F1. Recreate meraih EM 35,00\% dan F1 45,23\% pada 100 ID FINA-11, menuntaskan 93 jalur multi-hop, dan mencatat tujuh fallback. Median latensi 2.439,31 ms dibanding 540,59 ms pada baseline.
   \item Hybrid RRF menaikkan Recall@5 dari 50,00\% ke 70,00\% pada smoke dan dari 51,50\% ke 54,50\% pada eval. EM dan F1 single-pass smoke naik dari 30,00\% ke 40,00\% karena satu jawaban bridge menjadi benar. Pada uji empat soal dengan dekomposisi tetap, EM dan F1 bertahan di 50,00\% dan median latensi naik 12,53 ms. Skor QA hybrid multi-hop untuk seluruh 100 soal eval belum tersedia.
 \end{enumerate}
 
 \section{Saran}
 Beberapa saran untuk pengembangan selanjutnya adalah sebagai berikut.
 \begin{enumerate}
-  \item Menguji recreate sebelum dan setelah tuning pada 100 ID FINA-11 sambil menyamakan perangkat dan reader. Uji variasi aturan, prompt, dan generator secara terpisah agar kontribusinya dapat diukur.
+  \item Mengisolasi kontribusi aturan dekomposisi, prompt, penempatan bukti, dan pemilih jawaban dengan ablasi pada reader dan perangkat yang sama. Ulangi evaluasi pada sampel lain di luar 100 ID FINA-11.
   \item Membandingkan BM25 dan retrieval hybrid pada 100 ID FINA-11 dengan versi dekomposer yang sama, serta membersihkan simbol format seperti \texttt{=>} pada tahap post-processing reader.
   \item Melakukan uji signifikansi, misalnya McNemar untuk pasangan prediksi benar--salah, serta menghitung interval kepercayaan bootstrap. Perbedaan beberapa poin persentase pada 100 soal perlu diuji sebelum ditafsirkan sebagai peningkatan yang nyata.
   \item Meningkatkan kualitas retrieval melalui hybrid retrieval penuh, reranking, atau penambahan kandidat. Recall@5 BM25 yang hanya sekitar 51,50\% pada eval menunjukkan bahwa hampir separuh bukti gold tidak masuk lima passage teratas.
@@ -936,6 +972,10 @@ finalML/
 
 \chapter{PERINTAH MENJALANKAN}
 Untuk menjalankan smoke v2 pada konfigurasi saat ini, ikuti \href{https://github.com/0xfrq/finalML/blob/main/README.md#verifikasi-smoke-baseline-vs-recreate-fina-16}{README FinalML}. \href{https://github.com/0xfrq/finalML/blob/main/docs/DEMO.md}{Panduan demo} memuat perintah untuk dua ID terpilih, trace tersimpan, dan tautan ke artefak paket akhir.
+
+Untuk mengulang benchmark GPU 100 soal, ikuti perintah Windows CMD pada \gpubenchmark. Panduan membuka worktree terpisah pada commit \texttt{6554d1a}, menyiapkan Ollama, dan menghasilkan trace dua mode, kandidat jawaban, serta tabel scorer. Opsi GPU tersebut tersedia pada commit eksperimen.
+
+Sel-sel pada \workflownotebook{} memverifikasi pembagian data, menjalankan fixture, menghitung ulang skor dari trace tersimpan, dan memperlihatkan dua alur demo. Mode live menyediakan rerun dua ID, smoke, atau benchmark GPU lengkap.
 
 Perintah berikut menghitung ulang metrik dari artefak di akar repositori. Contoh menggunakan PowerShell dan scorer dapat dijalankan tanpa memuat bobot model. Pada uji multi-hop FINA-17 dan uji tuning terpisah, opsi \texttt{--intersection} membatasi penilaian ke ID yang memiliki prediksi valid. Periksa bahwa hasilnya memuat masing-masing empat dan sepuluh ID.
 \begin{verbatim}

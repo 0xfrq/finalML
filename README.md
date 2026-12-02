@@ -45,6 +45,32 @@ Runner menulis satu record per ID sesuai urutan `--ids`. Jika satu ID gagal,
 runner mencatat `status: "error"` dan `reason` pada record tersebut, lalu
 melanjutkan ke ID berikutnya.
 
+## Baseline single-pass (FINA-9)
+
+Baseline mencari bukti dari pertanyaan asli dengan BM25 (`k=5`), lalu
+memanggil reader bersama `google/flan-t5-small` dengan batas konteks 400 token
+dan tanpa hint. Kandidat passage berasal dari soal HotpotQA yang sedang
+diproses. Data gold hanya dipakai oleh scorer.
+
+Dari root repo, jalankan dengan Python 3.12. Reader mengunduh bobot model
+pada pemanggilan pertama.
+
+```console
+python -m pip install -r requirements.txt
+python -m effichainqa --dataset data/hotpotqa/smoke_input.jsonl --ids data/hotpotqa/smoke_ids.json --mode baseline --output outputs/baseline-smoke-rerun.jsonl
+python eval/scorer.py --gold data/hotpotqa/smoke_gold.jsonl --preds baseline=outputs/baseline-smoke-rerun.jsonl
+```
+
+[Trace smoke FINA-9](outputs/fina09-baseline-smoke.jsonl) memuat satu record
+per ID dalam urutan `smoke_ids.json`, dengan jawaban, judul bukti, latensi,
+status, dan alasan jika gagal. Pilih nama output baru untuk mengulang run.
+Revisi reader dan parameter inferensi tercatat di [docs/READER.md](docs/READER.md).
+
+Run referensi memakai CPU, PyTorch `2.15.0+cpu`, dan Transformers `5.24.1`.
+Semua 10 ID menghasilkan jawaban dan diterima scorer, dengan EM 30%,
+F1 30%, dan median latensi 1.115 ms. Latensi soal pertama mencakup
+pemuatan model dari cache. Angka ini berasal dari smoke set 10 soal.
+
 ## Decomposer
 
 Adapter `decompose(question, type)` memecah soal bridge atau comparison menjadi

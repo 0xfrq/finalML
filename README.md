@@ -8,7 +8,7 @@ single-pass pada 100 soal HotpotQA dev FullWiki.
 [Panduan demo bridge dan comparison](docs/DEMO.md) ·
 [Laporan hasil](docs/REPORT.md) ·
 [Benchmark GPU lanjutan dan perintah rerun](docs/RECREATE_BENCHMARK_TUNING.md) ·
-[Notebook workflow end-to-end](FinalML_Workflow.ipynb)
+[Notebook workflow dan demo tanya jawab interaktif](FinalML_Workflow.ipynb)
 
 ## Setup di Windows
 

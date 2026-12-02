@@ -4,6 +4,8 @@ Proyek akhir Machine Learning untuk mereproduksi jalur bridge dan
 comparison pada EffiChainQA dan membandingkannya dengan baseline
 single-pass pada 100 soal HotpotQA dev FullWiki.
 
+[Eksperimen tuning recreate dan uji terpisah](docs/RECREATE_TUNING.md)
+
 ## Setup di Windows
 
 Jalankan dari root repo dengan Python 3.12.

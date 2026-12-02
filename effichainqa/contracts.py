@@ -49,4 +49,5 @@ Classify = Callable[[str], QuestionType]
 Decompose = Callable[[str, QuestionType], tuple[str, str]]
 Retrieve = Callable[[str, list[Passage], int], list[Passage]]
 Read = Callable[[str, list[Passage], list[Hint]], str | None]
+ReadWithOriginal = Callable[[str, list[Passage], list[Hint], list[Passage]], str | None]
 

@@ -695,7 +695,10 @@ def decompose(question: str, question_type: QuestionType) -> tuple[str, str]:
 
 
 def decompose_with_fallback(
-    question: str, question_type: QuestionType
+    question: str,
+    question_type: QuestionType,
+    *,
+    fallback_decomposer: Decomposer | None = None,
 ) -> DecompositionResult:
     """Validate a question-only rewrite or call the configured rewriter."""
     _require_type(question_type)
@@ -711,9 +714,8 @@ def decompose_with_fallback(
             pass
         else:
             return DecompositionResult("ok", question, question_type, pair, None, 0)
-    return _get_default_decomposer().decompose_with_fallback(
-        question, question_type
-    )
+    decomposer = fallback_decomposer or _get_default_decomposer()
+    return decomposer.decompose_with_fallback(question, question_type)
 
 
 def reset_default_decomposer() -> None:

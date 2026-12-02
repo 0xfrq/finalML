@@ -34,7 +34,7 @@ def process_fixture(item: QuestionInput, trace: TraceRecord) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run the EffiChainQA fixture.")
+    parser = argparse.ArgumentParser(description="Run the EffiChainQA pipeline.")
     parser.add_argument("--dataset", required=True, type=Path, help="Input JSONL")
     parser.add_argument("--ids", required=True, type=Path, help="JSON array of IDs")
     parser.add_argument("--mode", required=True, choices=("baseline", "recreate"))
@@ -42,8 +42,16 @@ def main() -> None:
     parser.add_argument("--stub", action="store_true", help="Use the fictional fixture")
     args = parser.parse_args()
 
-    if not args.stub:
-        parser.error("FINA-13 requires --stub for the fixture processor")
+    if args.stub:
+        process = process_fixture
+    elif args.mode == "baseline":
+        from .baseline import make_baseline_processor
+        from .reader import read
+        from .retriever import retrieve
+
+        process = make_baseline_processor(retrieve=retrieve, read=read)
+    else:
+        parser.error("recreate currently requires --stub")
 
     error_count = 0
     try:
@@ -53,7 +61,7 @@ def main() -> None:
         with args.output.open("x", encoding="utf-8", newline="\n") as target:
             for question_id in ids:
                 trace = run_question(
-                    question_id, args.mode, dataset.get(question_id), process_fixture
+                    question_id, args.mode, dataset.get(question_id), process
                 )
                 target.write(json.dumps(trace, ensure_ascii=False) + "\n")
                 if trace["status"] == "error":

@@ -6,6 +6,7 @@ from .contracts import (
     QuestionInput,
     QuestionType,
     Read,
+    ReadWithOriginal,
     Retrieve,
     TraceRecord,
 )
@@ -99,6 +100,7 @@ def run_comparison_subquestions(
         *,
         retrieve_fn: Retrieve = retrieve,
         read_fn: Read = read,
+        read_final_fn: ReadWithOriginal | None = None,
         top_k: int = DEFAULT_TOP_K,
 ) -> TraceRecord:
     """
@@ -160,7 +162,10 @@ def run_comparison_subquestions(
 
     hints = build_comparison_hints((q1, q2), (a1, a2))
     merged_passages = merge_comparison_passages(r_q1, r_q2, r_q)
-    trace["answer"] = read_fn(question, merged_passages, hints)
+    if read_final_fn is None:
+        trace["answer"] = read_fn(question, merged_passages, hints)
+    else:
+        trace["answer"] = read_final_fn(question, merged_passages, hints, r_q)
     return trace
 
 def make_comparison_processor(

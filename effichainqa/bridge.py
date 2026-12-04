@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Callable, Literal, Sequence
 
-from .contracts import Hint, Passage, QuestionInput, TraceRecord
+from .contracts import Hint, Passage, QuestionInput, ReadWithOriginal, TraceRecord
 from .retriever import DEFAULT_TOP_K, retrieve
 
 BRIDGE_PLACEHOLDER = "{bridge}"
@@ -144,6 +144,7 @@ def run_bridge(
     *,
     retrieve_fn: Retrieve = retrieve,
     read_fn: Read | None = None,
+    read_final_fn: ReadWithOriginal | None = None,
     k: int = DEFAULT_TOP_K,
 ) -> BridgeOutcome:
     """Execute one bridge chain and return a traceable outcome."""
@@ -195,9 +196,11 @@ def run_bridge(
     original = retrieve_fn(question, candidates, k)
     merged = merge_passages(hop2, hop1, original)
 
-    answer = _clean_text(
-        read_fn(question, merged, [{"question": q1, "answer": a1}])
-    )
+    hints = [{"question": q1, "answer": a1}]
+    if read_final_fn is None:
+        answer = _clean_text(read_fn(question, merged, hints))
+    else:
+        answer = _clean_text(read_final_fn(question, merged, hints, original))
     if answer is None:
         status: BridgeStatus = "error"
         reason: str | None = "final reader returned no answer"

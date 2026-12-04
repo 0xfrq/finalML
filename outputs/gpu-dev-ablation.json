@@ -1,0 +1,97 @@
+{
+  "evaluated_ids_count": 20,
+  "metrics": {
+    "baseline": {
+      "overall": {
+        "n": 20,
+        "em": 30.0,
+        "f1": 36.7,
+        "failed": 0,
+        "median_latency_ms": 510.7
+      },
+      "bridge": {
+        "n": 12,
+        "em": 16.67,
+        "f1": 23.45,
+        "failed": 0,
+        "median_latency_ms": 534.71
+      },
+      "comparison": {
+        "n": 8,
+        "em": 50.0,
+        "f1": 56.56,
+        "failed": 0,
+        "median_latency_ms": 485.63
+      }
+    },
+    "merged": {
+      "overall": {
+        "n": 20,
+        "em": 20.0,
+        "f1": 23.03,
+        "failed": 0,
+        "median_latency_ms": 2509.4
+      },
+      "bridge": {
+        "n": 12,
+        "em": 8.33,
+        "f1": 13.38,
+        "failed": 0,
+        "median_latency_ms": 2239.72
+      },
+      "comparison": {
+        "n": 8,
+        "em": 37.5,
+        "f1": 37.5,
+        "failed": 0,
+        "median_latency_ms": 2610.15
+      }
+    },
+    "anchored": {
+      "overall": {
+        "n": 20,
+        "em": 25.0,
+        "f1": 28.03,
+        "failed": 0,
+        "median_latency_ms": 2375.72
+      },
+      "bridge": {
+        "n": 12,
+        "em": 8.33,
+        "f1": 13.38,
+        "failed": 0,
+        "median_latency_ms": 2429.84
+      },
+      "comparison": {
+        "n": 8,
+        "em": 50.0,
+        "f1": 50.0,
+        "failed": 0,
+        "median_latency_ms": 2357.66
+      }
+    },
+    "selector": {
+      "overall": {
+        "n": 20,
+        "em": 30.0,
+        "f1": 37.51,
+        "failed": 0,
+        "median_latency_ms": 2769.42
+      },
+      "bridge": {
+        "n": 12,
+        "em": 16.67,
+        "f1": 24.81,
+        "failed": 0,
+        "median_latency_ms": 2787.99
+      },
+      "comparison": {
+        "n": 8,
+        "em": 50.0,
+        "f1": 56.56,
+        "failed": 0,
+        "median_latency_ms": 2622.51
+      }
+    }
+  }
+}

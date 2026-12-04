@@ -1,5 +1,6 @@
 import argparse
 import json
+from contextlib import ExitStack
 from pathlib import Path
 
 from .contracts import QuestionInput, TraceRecord
@@ -40,15 +41,36 @@ def main() -> None:
     parser.add_argument("--mode", required=True, choices=("baseline", "recreate"))
     parser.add_argument("--output", required=True, type=Path, help="New trace JSONL")
     parser.add_argument("--stub", action="store_true", help="Use the fictional fixture")
+    parser.add_argument(
+        "--ollama-qa-model",
+        help="Use this local Ollama model for the reader and recreate decomposer",
+    )
+    parser.add_argument(
+        "--ollama-evidence-selection", action="store_true",
+        help="After both hops, compare the multi-hop answer with an original-evidence answer",
+    )
+    parser.add_argument("--decision-output", type=Path, help="New JSONL for evidence-selection decisions")
     args = parser.parse_args()
+    if args.stub and args.ollama_qa_model:
+        parser.error("--stub and --ollama-qa-model cannot be combined")
+    if args.ollama_evidence_selection and (not args.ollama_qa_model or args.mode != "recreate"):
+        parser.error("--ollama-evidence-selection requires an Ollama model and recreate mode")
+    if args.decision_output and not args.ollama_evidence_selection:
+        parser.error("--decision-output requires --ollama-evidence-selection")
 
     error_count = 0
     try:
         if args.stub:
             process = process_fixture
         else:
-            from .reader import read
             from .retriever import retrieve
+
+            if args.ollama_qa_model:
+                from .ollama_reader import OllamaReader, make_ollama_decomposer
+
+                read = OllamaReader(args.ollama_qa_model, select_with_evidence=args.ollama_evidence_selection)
+            else:
+                from .reader import read
 
             if args.mode == "baseline":
                 from .baseline import make_baseline_processor
@@ -62,20 +84,36 @@ def main() -> None:
                 classifier_path = Path(__file__).resolve().parents[1] / "artifacts/fina04/classifier.joblib"
                 process = make_recreate_processor(
                     classify=load_classifier(classifier_path),
-                    decompose=decompose_with_fallback,
+                    decompose=(
+                        make_ollama_decomposer(args.ollama_qa_model)
+                        if args.ollama_qa_model else decompose_with_fallback
+                    ),
                     retrieve=retrieve,
                     read=read,
+                    read_final=read.read_final if args.ollama_qa_model else None,
                 )
 
         ids = load_ids(args.ids)
         dataset = load_dataset(args.dataset)
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        with args.output.open("x", encoding="utf-8", newline="\n") as target:
+        with ExitStack() as stack:
+            target = stack.enter_context(args.output.open("x", encoding="utf-8", newline="\n", buffering=1))
+            decisions = None
+            if args.decision_output:
+                args.decision_output.parent.mkdir(parents=True, exist_ok=True)
+                decisions = stack.enter_context(args.decision_output.open("x", encoding="utf-8", newline="\n"))
             for question_id in ids:
+                if decisions is not None:
+                    read.last_selection = None
                 trace = run_question(
                     question_id, args.mode, dataset.get(question_id), process
                 )
                 target.write(json.dumps(trace, ensure_ascii=False) + "\n")
+                if decisions is not None:
+                    selection = read.last_selection or {
+                        "decision": None, "original_answer": None, "multihop_answer": None,
+                    }
+                    decisions.write(json.dumps({"id": question_id, **selection}, ensure_ascii=False) + "\n")
                 if trace["status"] == "error":
                     error_count += 1
     except (OSError, ValueError) as exc:

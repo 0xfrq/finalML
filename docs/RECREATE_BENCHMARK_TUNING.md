@@ -36,9 +36,9 @@ tujuh soal tersebut, skor menjadi EM 26,00% dan F1 35,91%. Skor ini dihitung
 dari kandidat dalam run yang sama. Pemilihan jawaban menjelaskan bagian
 penting dari peningkatan skor.
 
-- [Trace baseline GPU](../outputs/gpu-fina11-baseline.jsonl) · [Trace recreate GPU](../outputs/gpu-fina11-recreate.jsonl)
-- [Kandidat dan keputusan per ID](../outputs/gpu-fina11-decisions.jsonl) · [Metrik scorer per split](../outputs/gpu-fina11-metrics.json)
-- [Verifikasi urutan ID, cakupan hop, keputusan, dan p50/p95](../outputs/gpu-fina11-verification.json) · [Metadata runtime dan offload GPU](../outputs/gpu-fina11-runtime.json)
+- [Trace baseline GPU](https://github.com/0xfrq/finalML/blob/6554d1a0c89930be1ad13b620ef50103c46279f0/outputs/gpu-fina11-baseline.jsonl) · [Trace recreate GPU](https://github.com/0xfrq/finalML/blob/6554d1a0c89930be1ad13b620ef50103c46279f0/outputs/gpu-fina11-recreate.jsonl)
+- [Kandidat dan keputusan per ID](https://github.com/0xfrq/finalML/blob/6554d1a0c89930be1ad13b620ef50103c46279f0/outputs/gpu-fina11-decisions.jsonl) · [Metrik scorer per split](https://github.com/0xfrq/finalML/blob/6554d1a0c89930be1ad13b620ef50103c46279f0/outputs/gpu-fina11-metrics.json)
+- [Verifikasi urutan ID, cakupan hop, keputusan, dan p50/p95](https://github.com/0xfrq/finalML/blob/6554d1a0c89930be1ad13b620ef50103c46279f0/outputs/gpu-fina11-verification.json) · [Metadata runtime dan offload GPU](https://github.com/0xfrq/finalML/blob/6554d1a0c89930be1ad13b620ef50103c46279f0/outputs/gpu-fina11-runtime.json)
 
 ## Konfigurasi
 
@@ -63,7 +63,7 @@ penting dari peningkatan skor.
   8 comparison. Pemilihan memakai urutan ID terurut, acak dengan seed `271828`,
   dan mengecualikan seluruh ID smoke serta 100 ID FINA-11. File resmi FullWiki
   memiliki SHA-256 `2f1f3e594a3066a3084cc57950ca2713c24712adaad03af6ccce18d1846d5618`.
-  Jawaban gold hanya dibaca oleh scorer. [ID pengembangan](../fixtures/gpu-tuning-dev-ids.json) · [HotpotQA](https://hotpotqa.github.io/)
+  Jawaban gold hanya dibaca oleh scorer. [ID pengembangan](https://github.com/0xfrq/finalML/blob/6554d1a0c89930be1ad13b620ef50103c46279f0/fixtures/gpu-tuning-dev-ids.json) · [HotpotQA](https://hotpotqa.github.io/)
 
 ## Pemilihan pada set pengembangan
 
@@ -74,7 +74,7 @@ penting dari peningkatan skor.
 | Recreate yang memprioritaskan passage asli | 20 | 25,00% | 28,03% | 2.375,72 |
 | Recreate dengan pemilihan berbasis bukti | 20 | 30,00% | 37,51% | 2.769,42 |
 
-[Metrik pengembangan](../outputs/gpu-dev-ablation.json)
+[Metrik pengembangan](https://github.com/0xfrq/finalML/blob/6554d1a0c89930be1ad13b620ef50103c46279f0/outputs/gpu-dev-ablation.json)
 
 Konfigurasi terakhir dikunci pada commit `afa4939` sebelum membuka hasil 100
 ID evaluasi. Uji Qwen3 4B berpindah sebagian ke CPU dan menghasilkan baseline
@@ -84,12 +84,13 @@ Qwen2.5 3B terbukti berjalan penuh di GPU melalui Ollama.
 
 ## Reproduksi di Windows CMD
 
-Jalankan dari root repo dengan server Ollama aktif dan model sudah tersedia.
-Aktifkan environment Python 3.12. Dependensi reader bawaan tetap diperlukan
-untuk mengimpor modul pipeline. Inferensi Qwen berjalan di Ollama.
+Buka worktree dari [commit eksperimen `6554d1a`](https://github.com/0xfrq/finalML/tree/6554d1a0c89930be1ad13b620ef50103c46279f0). Jalankan perintah dari worktree itu dengan server Ollama aktif dan Python 3.12. Dependensi reader bawaan diperlukan untuk mengimpor modul pipeline. Inferensi Qwen berjalan di Ollama.
 Ganti nama file output pada pengulangan karena CLI melindungi file yang ada.
 
 ```cmd
+git fetch origin tune/recreate-benchmark
+git worktree add --detach ..\finalML-gpu-rerun 6554d1a0c89930be1ad13b620ef50103c46279f0
+cd /d ..\finalML-gpu-rerun
 python -m pip install -r requirements.txt -r requirements-classifier.txt
 ollama pull qwen2.5:3b
 set "OMP_NUM_THREADS=4"

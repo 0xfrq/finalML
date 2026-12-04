@@ -2,6 +2,10 @@
 
 Laporan ini mendokumentasikan hasil benchmark resmi **100 soal terkunci** (`data/hotpotqa/eval_ids.json`: 80 `bridge`, 20 `comparison`) antara mode **`baseline`** (single-pass BM25 + FLAN-T5-small) dan mode **`recreate`** (Classifier + Decomposer Qwen2.5-1.5B + RecomposeNet Bridge/Comparison + BM25 + FLAN-T5-small).
 
+Hasil di halaman ini berasal dari run FINA-11. Eksperimen lanjutan menjalankan
+ulang kedua mode pada 100 ID yang sama dengan Qwen2.5 3B di RTX 2050 dan
+mencapai gap 2,00 poin EM serta 1,96 poin F1. [Hasil, trace, dan perintah benchmark GPU lanjutan](RECREATE_BENCHMARK_TUNING.md)
+
 ---
 
 ## 1. Konfigurasi Eksperimen, Commit, Perangkat, & Artefak

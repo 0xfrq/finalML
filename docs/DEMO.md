@@ -3,7 +3,18 @@
 [Repositori FinalML](https://github.com/0xfrq/finalML) ·
 [README dan setup](../README.md) · [Laporan hasil](REPORT.md)
 
-Demo memakai dua soal dari smoke FINA-16 konfigurasi v2. Buka [trace baseline](../outputs/fina16-baseline-verified.jsonl)
+## Demo interaktif
+
+Buka [notebook Jupyter](../FinalML_Workflow.ipynb), nyalakan Ollama, lalu jalankan
+sel hingga panel **Demo tanya jawab** muncul. Pilih contoh bridge atau comparison,
+atau ketik pertanyaan sendiri. Pilih Baseline untuk satu pencarian, atau Recreate
+untuk melihat klasifikasi, dekomposisi, pencarian dua hop, dan pemilihan jawaban.
+Klik tahap untuk melihat kueri, bukti, kandidat jawaban, dan waktunya. Pertanyaan
+sendiri memakai koleksi passage HotpotQA yang tersedia di repo.
+
+## Contoh trace yang tersimpan
+
+Dua contoh memakai hasil pengujian cepat dekomposisi v2. Buka [trace baseline](../outputs/fina16-baseline-verified.jsonl)
 dan [trace recreate v2](../outputs/recreate-tuning-smoke.jsonl), lalu cari ID
 di bawah. Gunakan trace tersebut jika perangkat evaluasi sedang dipakai.
 Kolom `retrievals` mencatat judul kandidat per kueri. Langkah penggabungan di
@@ -88,10 +99,12 @@ masing-masing mode pada dua ID demo.
 | Artefak | Akses |
 | --- | --- |
 | Setup dan perintah rerun | [README](../README.md), [smoke semua 10 ID](../README.md#verifikasi-smoke-baseline-vs-recreate-fina-16) |
+| Workflow end-to-end | [Notebook Jupyter](../FinalML_Workflow.ipynb) untuk tanya jawab interaktif, verifikasi data, dan penghitungan skor |
 | ID dan data | [ID benchmark 100](../data/hotpotqa/eval_ids.json), [ID smoke 10](../data/hotpotqa/smoke_ids.json), [ID demo 2](../fixtures/fina18-demo-ids.json), [kontrak dan sumber data](../data/hotpotqa/README_DATA.md) |
 | Konfigurasi | [decomposer v2](../effichainqa/decomposer_config.json), [classifier](../artifacts/fina04/classifier_config.json), [reader](READER.md), [retriever](RETRIEVER.md) |
-| Prediksi dan trace benchmark FINA-11 (v1) | [prediksi baseline](../outputs/fina11-preds-baseline.jsonl), [prediksi recreate](../outputs/fina11-preds-recreate.jsonl), [trace baseline](../outputs/fina11-baseline-eval.jsonl), [trace recreate](../outputs/fina11-recreate-eval.jsonl) |
-| Trace FINA-16 dan uji terpisah | [baseline](../outputs/fina16-baseline-verified.jsonl), [recreate v1](../outputs/fina16-recreate-smoke.jsonl), [recreate v2](../outputs/recreate-tuning-smoke.jsonl), [uji terpisah v2](../outputs/recreate-tuning-holdout.jsonl) |
+| Prediksi dan trace benchmark historis | [prediksi baseline](../outputs/fina11-preds-baseline.jsonl), [prediksi recreate](../outputs/fina11-preds-recreate.jsonl), [trace baseline](../outputs/fina11-baseline-eval.jsonl), [trace recreate](../outputs/fina11-recreate-eval.jsonl) |
+| Trace pengujian cepat dan uji terpisah | [baseline](../outputs/fina16-baseline-verified.jsonl), [recreate v1](../outputs/fina16-recreate-smoke.jsonl), [recreate v2](../outputs/recreate-tuning-smoke.jsonl), [uji terpisah v2](../outputs/recreate-tuning-holdout.jsonl) |
+| Benchmark GPU lanjutan, 100 ID | [Perintah rerun, konfigurasi, trace per ID, pemilihan jawaban, dan metrik](RECREATE_BENCHMARK_TUNING.md) |
 | Metrik dan laporan | [metrik benchmark JSON](fina11-benchmark.json), [metrik smoke dan tuning](RECREATE_TUNING.md), [laporan Markdown](REPORT.md), [sumber laporan LaTeX](../revised-main.tex) |
 
 Benchmark historis 100 soal memakai konfigurasi v1. Jalankan ulang skrip
